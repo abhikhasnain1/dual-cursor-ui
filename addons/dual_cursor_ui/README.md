@@ -103,7 +103,7 @@ func _on_panel_target_activated(player_id: int, target: Control, cursor: Node) -
 
 Use `owner_player_id = 0` for player 1, `owner_player_id = 1` for player 2, and `owner_player_id = -1` for shared controls.
 
-More examples are available in `docs/WALKTHROUGHS.md`, including ownership setup and shared confirmation.
+More examples are available in [Walkthroughs](docs/WALKTHROUGHS.md), including ownership setup and shared confirmation.
 
 ## Movement Regions
 
@@ -162,3 +162,11 @@ Use **Theme Preset** to apply Default Light, High Contrast, Soft Color, or Dark 
 ## Limitations
 
 DualCursor UI does not make every existing Godot `Control` automatically multifocus-aware. Complex widgets should use one of the addon nodes or an adapter script that forwards DualCursor signals into the widget's own behavior.
+
+## Documentation
+
+- [Getting Started](docs/GETTING_STARTED.md): setup, first scene, ownership, regions, panels, and themes.
+- [Walkthroughs](docs/WALKTHROUGHS.md): copyable examples for buttons, grids, adapters, and dialogue.
+- [API](docs/API.md): every node, its properties, and its signals.
+- [Validation](docs/VALIDATION.md): what the scene validator checks.
+- [Changelog](CHANGELOG.md): what changed in each version.

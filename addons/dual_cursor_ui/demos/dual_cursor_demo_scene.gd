@@ -442,6 +442,9 @@ func _panel_content_height(target_count: int, row_h: float) -> float:
 	return 78.0 + row_h * float(target_count) + row_gap * float(max(0, target_count - 1))
 
 func _refresh_cursors() -> void:
+	# DualCursor is not a tool script, so its methods can't be called in the editor.
+	if Engine.is_editor_hint():
+		return
 	for cursor_name in ["Cursor1", "Cursor2"]:
 		var cursor: Node = get_node_or_null("DemoRoot/%s" % cursor_name)
 		if cursor and cursor.has_method("refresh_movement_regions"):
