@@ -7,14 +7,14 @@ Suggested listing:
 - Name: DualCursor UI
 - Category: Tools
 - License: MIT
-- Godot version: 4.6+
+- Godot version: 4.6 (the minimum; also tested on 4.7 and 4.8)
 - Description: Local multiplayer cursor interaction, list/grid controller-navigation panels, player-aware control adapters, narrative routing helpers, region debugging, and theme presets for Godot Control-based interfaces.
 
 Do not describe this addon as native multifocus. It is a custom local multiplayer interaction layer over `Control` nodes.
 
 ## Pre-Submission Checklist
 
-- Enable the plugin in a clean Godot 4.6+ project.
+- Enable the plugin in a clean project on Godot 4.6 and on the newest stable release.
 - Confirm custom nodes appear in Add Node.
 - Confirm the DualCursor UI dock appears.
 - Run Create Playable 2-Player Scene in a blank scene.
@@ -35,7 +35,7 @@ Do not describe this addon as native multifocus. It is a custom local multiplaye
 - Include README, LICENSE, docs, and demo scene.
 - Use a square PNG/JPG icon for the Asset Library listing.
 - Use direct raw GitHub image URLs for the icon and screenshots:
-  `https://raw.githubusercontent.com/abhikhasnain1/dual-cursor-ui/v0.7.0/asset-library/icon.png`
+  `https://raw.githubusercontent.com/abhikhasnain1/dual-cursor-ui/v0.8.0/asset-library/icon.png`
 - Use matching raw screenshot URLs:
-  `https://raw.githubusercontent.com/abhikhasnain1/dual-cursor-ui/v0.7.0/asset-library/full1.png`
+  `https://raw.githubusercontent.com/abhikhasnain1/dual-cursor-ui/v0.8.0/asset-library/full1.png`
 - Confirm the download archive does not include `.godot`, `.gitignore`, `.gitattributes`, root README/LICENSE, or `asset-library`.

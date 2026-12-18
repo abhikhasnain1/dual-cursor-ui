@@ -1,6 +1,6 @@
 # DualCursor UI
 
-DualCursor UI is a Godot 4.6+ addon for local multiplayer cursor interaction over `Control`-based interfaces.
+DualCursor UI is a Godot 4.6+ addon, tested on 4.6, 4.7 and 4.8, for local multiplayer cursor interaction over `Control`-based interfaces.
 
 It is designed for split-screen and co-op games where multiple local players need independent virtual cursors in the same UI layer. It does not replace Godot's native `Control` focus system. Instead, it provides a custom routing layer for hover, selection, denial feedback, shared controls, and scroll areas.
 
@@ -125,7 +125,7 @@ DualCursor uses Godot Input Map actions to know when each player selects a contr
 
 You can change these later in Project Settings > Input Map.
 
-DualCursor UI v0.7.0 remains scoped to two-controller local multiplayer. It does not promise independent multi-mouse or multi-keyboard device support.
+DualCursor UI is scoped to two-controller local multiplayer. It does not promise independent multi-mouse or multi-keyboard device support.
 
 ## Navigation Panels
 
@@ -157,7 +157,7 @@ Use **Add/Toggle Debug Overlay** in the dock to draw cursor movement regions and
 
 Use **Add/Toggle Runtime Event Monitor** when a scene runs but game logic is not responding as expected. It adds a `DualCursorEventMonitor` overlay that records which player entered a panel, activated a target, was denied, selected a dialogue choice, or triggered a narrative-router event.
 
-Use **Theme Preset** to apply Default Light, High Contrast, Soft Color, or Dark selection/cursor styling to generated runtime nodes or selected navigation panels.
+Use **Theme Preset** to apply Warm (the default), Light, High Contrast, Soft Color, or Dark styling to generated runtime nodes or selected navigation panels.
 
 ## Limitations
 

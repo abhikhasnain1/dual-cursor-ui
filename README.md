@@ -4,7 +4,7 @@ Two independent controller cursors over the same Godot UI, for local co-op and s
 
 ![The DualCursor UI demo in the Godot editor, with private panels for each player, shared panels in the middle, and the DualCursor UI dock on the right.](asset-library/full1.png)
 
-DualCursor UI is an addon for Godot 4.6+. Each player gets a virtual cursor driven by their own controller, and both can point at and press `Control` nodes at the same time. It doesn't replace Godot's focus system; it adds its own routing layer for hover, selection, denial feedback, shared controls, and scrolling.
+DualCursor UI is an addon for Godot 4.6 and later, tested on 4.6, 4.7 and 4.8. Each player gets a virtual cursor driven by their own controller, and both can point at and press `Control` nodes at the same time. It doesn't replace Godot's focus system; it adds its own routing layer for hover, selection, denial feedback, shared controls, and scrolling.
 
 ## Features
 
@@ -14,7 +14,7 @@ DualCursor UI is an addon for Godot 4.6+. Each player gets a virtual cursor driv
 - **Player-aware widgets.** Adapters for CheckBox, sliders, OptionButton, TabContainer, and SpinBox report which player used them.
 - **Dialogue and narrative helpers.** Build choice lists from data and route choices, skill checks, clocks, and shared events to your game.
 - **Editor dock.** Build a playable two-player scene in one click, turn your own panels into navigation panels, and check a scene for setup mistakes.
-- **Debugging and themes.** A region overlay, an in-game event log, and four visual presets, including High Contrast.
+- **Debugging and themes.** A region overlay, an in-game event log, and five visual presets: the warm default, plus Light, High Contrast, Soft Color and Dark.
 
 ## Install
 
@@ -43,7 +43,7 @@ func _on_panel_target_activated(player_id: int, target: Control, cursor: Node) -
 
 ## Try the demos
 
-Clone this repository and open its folder in Godot 4.6 or later. It's set up as a small project with the addon enabled, so you can press Play right away to run the two-player menu demo.
+Clone this repository and open its folder in Godot 4.6 or later. It's set up as a small project with the addon enabled, so you can press Play right away to run the two-player menu demo. Newer Godot versions update `project.godot` when they open it; that change is safe to keep or discard.
 
 Two demo scenes are included in [`addons/dual_cursor_ui/demos`](addons/dual_cursor_ui/demos):
 

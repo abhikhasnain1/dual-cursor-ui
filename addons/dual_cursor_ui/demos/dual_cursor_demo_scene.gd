@@ -11,17 +11,18 @@ const SliderAdapterScript := preload("res://addons/dual_cursor_ui/scripts/adapte
 const OptionAdapterScript := preload("res://addons/dual_cursor_ui/scripts/adapters/dual_cursor_option_adapter.gd")
 const SpinBoxAdapterScript := preload("res://addons/dual_cursor_ui/scripts/adapters/dual_cursor_spin_box_adapter.gd")
 const DualCursorInputSetup := preload("res://addons/dual_cursor_ui/scripts/dual_cursor_input_setup.gd")
+const ThemePresets := preload("res://addons/dual_cursor_ui/scripts/dual_cursor_theme_presets.gd")
 const MIN_LAYOUT_SIZE: Vector2 = Vector2(1280, 720)
-const COLOR_APP_BG: Color = Color(0.94, 0.965, 0.985, 1.0)
-const COLOR_SURFACE: Color = Color(1.0, 1.0, 1.0, 0.96)
-const COLOR_TEXT: Color = Color(0.08, 0.12, 0.18, 1.0)
-const COLOR_MUTED_TEXT: Color = Color(0.31, 0.38, 0.48, 1.0)
-const COLOR_P1: Color = Color(0.82, 0.92, 1.0, 1.0)
-const COLOR_P2: Color = Color(1.0, 0.88, 0.84, 1.0)
-const COLOR_SHARED: Color = Color(0.91, 0.88, 1.0, 1.0)
-const COLOR_P1_ACCENT: Color = Color(0.0, 0.42, 0.78, 1.0)
-const COLOR_P2_ACCENT: Color = Color(0.86, 0.28, 0.12, 1.0)
-const COLOR_SHARED_ACCENT: Color = Color(0.42, 0.28, 0.82, 1.0)
+const COLOR_APP_BG: Color = ThemePresets.WARM_BACKGROUND
+const COLOR_SURFACE: Color = ThemePresets.WARM_SURFACE
+const COLOR_TEXT: Color = ThemePresets.WARM_INK
+const COLOR_MUTED_TEXT: Color = ThemePresets.WARM_MUTED
+const COLOR_P1: Color = ThemePresets.WARM_PLAYER_1_TINT
+const COLOR_P2: Color = ThemePresets.WARM_PLAYER_2_TINT
+const COLOR_SHARED: Color = ThemePresets.WARM_SHARED_TINT
+const COLOR_P1_ACCENT: Color = ThemePresets.WARM_PLAYER_1
+const COLOR_P2_ACCENT: Color = ThemePresets.WARM_PLAYER_2
+const COLOR_SHARED_ACCENT: Color = ThemePresets.WARM_SHARED
 
 var _manager: Node
 var _event_log: RichTextLabel
@@ -95,16 +96,17 @@ func _build_demo() -> void:
 	_manager.connect("navigation_denied", Callable(self, "_on_navigation_denied"))
 	_manager.connect("navigation_target_activated", Callable(self, "_on_navigation_target_activated"))
 
-	var title: Label = _label("DualCursor UI Panel Navigation Demo", Vector2(30, 16), Vector2(760, 28), 22)
+	var title: Label = _label("DualCursor UI Panel Navigation Demo", Vector2(30, 16), Vector2(760, 28), 24)
 	title.name = "Title"
 	title.add_theme_color_override("font_color", COLOR_TEXT)
+	ThemePresets.make_bold(title, 2)
 	root.add_child(title)
 
-	var p1_region: ColorRect = _region("Player1Region", Vector2(30, 60), Vector2(380, 330), COLOR_P1, "Player 1 private space")
+	var p1_region: ColorRect = _region("Player1Region", Vector2(30, 60), Vector2(380, 330), COLOR_P1, "Player 1 private space", COLOR_P1_ACCENT)
 	root.add_child(p1_region)
-	var p2_region: ColorRect = _region("Player2Region", Vector2(870, 60), Vector2(380, 330), COLOR_P2, "Player 2 private space")
+	var p2_region: ColorRect = _region("Player2Region", Vector2(870, 60), Vector2(380, 330), COLOR_P2, "Player 2 private space", COLOR_P2_ACCENT)
 	root.add_child(p2_region)
-	var shared_region: ColorRect = _region("SharedRegion", Vector2(430, 60), Vector2(420, 590), COLOR_SHARED, "Shared space")
+	var shared_region: ColorRect = _region("SharedRegion", Vector2(430, 60), Vector2(420, 590), COLOR_SHARED, "Shared space", COLOR_SHARED_ACCENT)
 	root.add_child(shared_region)
 
 	_navigation_panel(
@@ -208,6 +210,7 @@ func _build_demo() -> void:
 	_status = _label("Status: move into a panel to switch from cursor movement to controller navigation. Press B/Circle to exit.", Vector2(30, 410), Vector2(800, 42), 15)
 	_status.name = "Status"
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_status.custom_minimum_size = Vector2(100, 30)
 	_status.add_theme_color_override("font_color", COLOR_TEXT)
 	root.add_child(_status)
 
@@ -219,17 +222,18 @@ func _build_demo() -> void:
 	_event_log.fit_content = false
 	_event_log.scroll_following = true
 	_event_log.add_theme_color_override("default_color", COLOR_MUTED_TEXT)
-	_event_log.add_theme_stylebox_override("normal", _style_box(Color(1.0, 1.0, 1.0, 0.78), Color(0.76, 0.83, 0.91, 1.0), 1, 10))
+	_event_log.add_theme_stylebox_override("normal", ThemePresets.warm_box(COLOR_SURFACE, 2, 14, 4))
 	root.add_child(_event_log)
 
 	var help: Label = _label("Private panels reject the other player. List panels move through a menu. Grid panels move by rows and columns. Adapter controls are normal Godot widgets that emit player-aware signals.", Vector2(870, 430), Vector2(380, 110), 15)
 	help.name = "Help"
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	help.custom_minimum_size = Vector2(100, 30)
 	help.add_theme_color_override("font_color", COLOR_MUTED_TEXT)
 	root.add_child(help)
 
-	_add_cursor(root, "Cursor1", 0, _travel_region, [], "interact_p1", "cancel_p1", Color(0.2, 0.72, 1.0, 1.0))
-	_add_cursor(root, "Cursor2", 1, _travel_region, [], "interact_p2", "cancel_p2", Color(1.0, 0.45, 0.25, 1.0))
+	_add_cursor(root, "Cursor1", 0, _travel_region, [], "interact_p1", "cancel_p1", COLOR_P1_ACCENT)
+	_add_cursor(root, "Cursor2", 1, _travel_region, [], "interact_p2", "cancel_p2", COLOR_P2_ACCENT)
 
 	_layout_demo()
 	call_deferred("_refresh_cursors")
@@ -355,10 +359,17 @@ func _layout_rect(path: String, position_value: Vector2, size_value: Vector2) ->
 	control.position = position_value
 	control.size = size_value
 	if control is ColorRect and control.get_child_count() > 0:
-		var title: Control = control.get_child(0) as Control
+		var frame: Control = control.get_node_or_null("Frame") as Control
+		if frame:
+			frame.position = Vector2.ZERO
+			frame.size = size_value
+		var title: Control = control.get_node_or_null("Title") as Control
+		if title == null:
+			title = control.get_child(0) as Label
 		if title:
-			title.position = Vector2(12, 10)
-			title.size = Vector2(size_value.x - 24, 28)
+			title.position = Vector2(14, 12)
+			# A zero width lets the title pill shrink to fit its text.
+			title.size = Vector2(0, 28) if frame else Vector2(size_value.x - 24, 28)
 
 func _layout_navigation_panel(path: String, position_value: Vector2, size_value: Vector2) -> void:
 	var panel: Control = get_node_or_null(path) as Control
@@ -450,14 +461,32 @@ func _refresh_cursors() -> void:
 		if cursor and cursor.has_method("refresh_movement_regions"):
 			cursor.refresh_movement_regions()
 
-func _region(node_name: String, position_value: Vector2, size_value: Vector2, color: Color, title: String) -> ColorRect:
+func _region(node_name: String, position_value: Vector2, size_value: Vector2, color: Color, title: String, accent: Color) -> ColorRect:
 	var region: ColorRect = ColorRect.new()
 	region.name = node_name
 	region.position = position_value
 	region.size = size_value
-	region.color = color
-	var title_label: Label = _label(title, Vector2(12, 10), Vector2(size_value.x - 24, 28), 16)
-	title_label.add_theme_color_override("font_color", COLOR_TEXT)
+	region.color = Color(color, 0.0)
+
+	var frame: Panel = Panel.new()
+	frame.name = "Frame"
+	frame.size = size_value
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_theme_stylebox_override("panel", ThemePresets.warm_box(color, 3, 22))
+	region.add_child(frame)
+
+	var title_label: Label = _label(title, Vector2(14, 12), Vector2(0, 28), 15)
+	title_label.name = "Title"
+	title_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var pill: StyleBoxFlat = ThemePresets.warm_box(accent, 2, 14)
+	pill.content_margin_left = 12.0
+	pill.content_margin_right = 12.0
+	pill.content_margin_top = 2.0
+	pill.content_margin_bottom = 2.0
+	title_label.add_theme_stylebox_override("normal", pill)
+	var on_dark_accent: bool = accent.get_luminance() < 0.6
+	title_label.add_theme_color_override("font_color", COLOR_SURFACE if on_dark_accent else COLOR_TEXT)
+	ThemePresets.make_bold(title_label)
 	region.add_child(title_label)
 	return region
 
@@ -472,7 +501,7 @@ func _navigation_panel(parent: Control, node_name: String, position_value: Vecto
 	panel.set("owner_player_id", owner_player_id)
 	panel.set("occupancy_policy", occupancy_policy)
 	panel.set("hit_priority", 50)
-	panel.set("selection_width", 8.0)
+	panel.set("selection_width", 6.0)
 	panel.set("selection_padding", 2.0)
 	panel.set("player_selection_colors", PackedColorArray([COLOR_P1_ACCENT, COLOR_P2_ACCENT]))
 
@@ -481,15 +510,19 @@ func _navigation_panel(parent: Control, node_name: String, position_value: Vecto
 	backing.position = Vector2.ZERO
 	backing.size = size_value
 	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	backing.add_theme_stylebox_override("panel", _style_box(COLOR_SURFACE, Color(0.77, 0.83, 0.91, 1.0), 1, 12))
+	backing.add_theme_stylebox_override("panel", ThemePresets.warm_box(COLOR_SURFACE, 3, 16, 4))
 	panel.add_child(backing)
 
-	var title_label: Label = _label(title, Vector2(10, 8), Vector2(size_value.x - 20, 26), 14)
+	var title_label: Label = _label(title, Vector2(10, 8), Vector2(size_value.x - 20, 26), 15)
+	title_label.name = "Title"
 	title_label.add_theme_color_override("font_color", COLOR_TEXT)
+	ThemePresets.make_bold(title_label)
 	panel.add_child(title_label)
 
 	var description_label: Label = _label(description, Vector2(10, 32), Vector2(size_value.x - 20, 36), 12)
+	description_label.name = "Description"
 	description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description_label.custom_minimum_size = Vector2(100, 26)
 	description_label.add_theme_color_override("font_color", COLOR_MUTED_TEXT)
 	panel.add_child(description_label)
 
@@ -538,7 +571,7 @@ func _dialogue_panel(parent: Control, node_name: String, position_value: Vector2
 	panel.set("owner_player_id", owner_player_id)
 	panel.set("occupancy_policy", occupancy_policy)
 	panel.set("hit_priority", 50)
-	panel.set("selection_width", 8.0)
+	panel.set("selection_width", 6.0)
 	panel.set("selection_padding", 2.0)
 	panel.set("player_selection_colors", PackedColorArray([COLOR_P1_ACCENT, COLOR_P2_ACCENT]))
 
@@ -547,15 +580,19 @@ func _dialogue_panel(parent: Control, node_name: String, position_value: Vector2
 	backing.position = Vector2.ZERO
 	backing.size = size_value
 	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	backing.add_theme_stylebox_override("panel", _style_box(COLOR_SURFACE, Color(0.77, 0.83, 0.91, 1.0), 1, 12))
+	backing.add_theme_stylebox_override("panel", ThemePresets.warm_box(COLOR_SURFACE, 3, 16, 4))
 	panel.add_child(backing)
 
-	var title_label: Label = _label(title, Vector2(10, 8), Vector2(size_value.x - 20, 26), 14)
+	var title_label: Label = _label(title, Vector2(10, 8), Vector2(size_value.x - 20, 26), 15)
+	title_label.name = "Title"
 	title_label.add_theme_color_override("font_color", COLOR_TEXT)
+	ThemePresets.make_bold(title_label)
 	panel.add_child(title_label)
 
 	var description_label: Label = _label(description, Vector2(10, 32), Vector2(size_value.x - 20, 36), 12)
+	description_label.name = "Description"
 	description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description_label.custom_minimum_size = Vector2(100, 26)
 	description_label.add_theme_color_override("font_color", COLOR_MUTED_TEXT)
 	panel.add_child(description_label)
 	panel.set("choice_start_y", 68.0)
@@ -581,7 +618,7 @@ func _adapter_panel(parent: Control, node_name: String, position_value: Vector2,
 	panel.set("owner_player_id", -1)
 	panel.set("occupancy_policy", DualCursorNavigationPanel.OccupancyPolicy.ALLOW_MULTIPLE)
 	panel.set("hit_priority", 50)
-	panel.set("selection_width", 8.0)
+	panel.set("selection_width", 6.0)
 	panel.set("selection_padding", 2.0)
 	panel.set("player_selection_colors", PackedColorArray([COLOR_P1_ACCENT, COLOR_P2_ACCENT]))
 
@@ -589,15 +626,19 @@ func _adapter_panel(parent: Control, node_name: String, position_value: Vector2,
 	backing.name = "Background"
 	backing.size = size_value
 	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	backing.add_theme_stylebox_override("panel", _style_box(COLOR_SURFACE, Color(0.77, 0.83, 0.91, 1.0), 1, 12))
+	backing.add_theme_stylebox_override("panel", ThemePresets.warm_box(COLOR_SURFACE, 3, 16, 4))
 	panel.add_child(backing)
 
-	var title_label: Label = _label(title, Vector2(10, 8), Vector2(size_value.x - 20, 26), 14)
+	var title_label: Label = _label(title, Vector2(10, 8), Vector2(size_value.x - 20, 26), 15)
+	title_label.name = "Title"
 	title_label.add_theme_color_override("font_color", COLOR_TEXT)
+	ThemePresets.make_bold(title_label)
 	panel.add_child(title_label)
 
 	var description_label: Label = _label(description, Vector2(10, 32), Vector2(size_value.x - 20, 36), 12)
+	description_label.name = "Description"
 	description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description_label.custom_minimum_size = Vector2(100, 26)
 	description_label.add_theme_color_override("font_color", COLOR_MUTED_TEXT)
 	panel.add_child(description_label)
 
@@ -619,6 +660,7 @@ func _adapter_panel(parent: Control, node_name: String, position_value: Vector2,
 	volume.value = 50.0
 	volume.set_script(SliderAdapterScript)
 	volume.connect("value_changed_by_player", Callable(self, "_on_adapter_value_changed").bind("volume"))
+	ThemePresets.apply_warm_control(volume)
 	panel.add_child(volume)
 	target_paths.append(panel.get_path_to(volume))
 
@@ -629,6 +671,7 @@ func _adapter_panel(parent: Control, node_name: String, position_value: Vector2,
 	category.add_item("Skills")
 	category.set_script(OptionAdapterScript)
 	category.connect("option_selected_by_player", Callable(self, "_on_adapter_option_selected"))
+	ThemePresets.apply_warm_control(category)
 	panel.add_child(category)
 	target_paths.append(panel.get_path_to(category))
 
@@ -640,6 +683,7 @@ func _adapter_panel(parent: Control, node_name: String, position_value: Vector2,
 	quantity.value = 1.0
 	quantity.set_script(SpinBoxAdapterScript)
 	quantity.connect("value_changed_by_player", Callable(self, "_on_adapter_value_changed").bind("quantity"))
+	ThemePresets.apply_warm_control(quantity)
 	panel.add_child(quantity)
 	target_paths.append(panel.get_path_to(quantity))
 
@@ -653,7 +697,7 @@ func _dialogue_choice(text: String, size_value: Vector2) -> Control:
 	backing.name = "Background"
 	backing.size = size_value
 	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	backing.add_theme_stylebox_override("panel", _style_box(Color(0.975, 0.982, 1.0, 1.0), Color(0.78, 0.84, 0.94, 1.0), 1, 9))
+	backing.add_theme_stylebox_override("panel", ThemePresets.warm_box(COLOR_SURFACE, 2, 12, 3))
 	row.add_child(backing)
 	var label: Label = _label(text, Vector2(10, 0), Vector2(size_value.x - 20, size_value.y), 14)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -663,32 +707,7 @@ func _dialogue_choice(text: String, size_value: Vector2) -> Control:
 	return row
 
 func _apply_button_theme(button: Button) -> void:
-	button.add_theme_color_override("font_color", COLOR_TEXT)
-	button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0, 1.0))
-	button.add_theme_color_override("font_pressed_color", Color(1.0, 1.0, 1.0, 1.0))
-	button.add_theme_color_override("font_focus_color", Color(1.0, 1.0, 1.0, 1.0))
-	button.add_theme_stylebox_override("normal", _style_box(Color(0.98, 0.99, 1.0, 1.0), Color(0.68, 0.76, 0.88, 1.0), 1, 9))
-	button.add_theme_stylebox_override("hover", _style_box(Color(0.0, 0.42, 0.78, 1.0), Color(0.0, 0.18, 0.42, 1.0), 4, 9))
-	button.add_theme_stylebox_override("pressed", _style_box(Color(0.02, 0.22, 0.48, 1.0), Color(0.02, 0.22, 0.48, 1.0), 2, 9))
-	button.add_theme_stylebox_override("focus", _style_box(Color(0.0, 0.42, 0.78, 1.0), Color(0.0, 0.18, 0.42, 1.0), 4, 9))
-
-func _style_box(fill: Color, border: Color, border_width: int, radius: int) -> StyleBoxFlat:
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.border_width_left = border_width
-	style.border_width_top = border_width
-	style.border_width_right = border_width
-	style.border_width_bottom = border_width
-	style.corner_radius_top_left = radius
-	style.corner_radius_top_right = radius
-	style.corner_radius_bottom_right = radius
-	style.corner_radius_bottom_left = radius
-	style.content_margin_left = 10.0
-	style.content_margin_top = 6.0
-	style.content_margin_right = 10.0
-	style.content_margin_bottom = 6.0
-	return style
+	ThemePresets.apply_warm_button(button)
 
 func _add_cursor(parent: Node, node_name: String, player_id: int, primary_region: Control, extra_regions: Array[Control], interact_action: String, cancel_action: String, color: Color) -> void:
 	var cursor: Sprite2D = Sprite2D.new()

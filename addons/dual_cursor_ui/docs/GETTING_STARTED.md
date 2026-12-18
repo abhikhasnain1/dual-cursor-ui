@@ -32,7 +32,7 @@ Project > Project Settings > Plugins > DualCursor UI
 14. Use the dock's **Example Panels** buttons when you want small editable starting points for settings, shop grids, character setup, dialogue, clocks, or shared events.
 15. Use the **Use In Your Game** section in the dock for copyable GDScript examples.
 
-DualCursor UI v0.7.0 is still a two-controller workflow. It does not provide independent multi-mouse or multi-keyboard device routing.
+DualCursor UI is a two-controller workflow. It does not provide independent multi-mouse or multi-keyboard device routing.
 
 ## Connect A Button
 
@@ -171,7 +171,7 @@ Click **Add/Toggle Debug Overlay** in the dock when a cursor cannot reach a pane
 
 Use **Controller Profile** to create or repair two-controller select/cancel actions for generic gamepad, Xbox/XInput, or PlayStation-style controllers. Select remains A/Cross and cancel remains B/Circle.
 
-Use **Theme Preset** to apply Default Light, High Contrast, Soft Color, or Dark selection styling to a selected panel or generated runtime. High Contrast is the recommended accessibility preset when focus visibility is more important than visual subtlety.
+Use **Theme Preset** to apply Warm (the default), Light, High Contrast, Soft Color, or Dark styling to a selected panel or generated runtime. High Contrast is the recommended accessibility preset when focus visibility is more important than visual subtlety.
 
 ## DualCursorRuntime
 

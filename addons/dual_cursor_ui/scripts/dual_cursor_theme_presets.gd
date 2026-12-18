@@ -1,28 +1,51 @@
 class_name DualCursorThemePresets
 extends RefCounted
 
+const WARM := "warm"
 const DEFAULT_LIGHT := "default_light"
 const HIGH_CONTRAST := "high_contrast"
 const SOFT_COLOR := "soft_color"
 const DARK := "dark"
 
+# Warm palette: cream surfaces, dark brown outlines, blue and orange players, yellow for shared.
+const WARM_INK := Color(0.227, 0.165, 0.133, 1.0)
+const WARM_BACKGROUND := Color(1.0, 0.945, 0.863, 1.0)
+const WARM_SURFACE := Color(1.0, 0.98, 0.949, 1.0)
+const WARM_MUTED := Color(0.478, 0.384, 0.333, 1.0)
+const WARM_SHADOW := Color(0.227, 0.165, 0.133, 0.16)
+const WARM_PLAYER_1 := Color(0.239, 0.525, 0.776, 1.0)
+const WARM_PLAYER_2 := Color(0.910, 0.392, 0.247, 1.0)
+const WARM_SHARED := Color(1.0, 0.784, 0.341, 1.0)
+const WARM_PLAYER_1_TINT := Color(0.863, 0.918, 0.965, 1.0)
+const WARM_PLAYER_2_TINT := Color(0.980, 0.875, 0.827, 1.0)
+const WARM_SHARED_TINT := Color(1.0, 0.925, 0.773, 1.0)
+
 static func preset_names() -> PackedStringArray:
-	return PackedStringArray([DEFAULT_LIGHT, HIGH_CONTRAST, SOFT_COLOR, DARK])
+	return PackedStringArray([WARM, DEFAULT_LIGHT, HIGH_CONTRAST, SOFT_COLOR, DARK])
 
 static func display_name(preset_name: String) -> String:
 	match preset_name:
+		WARM:
+			return "Warm"
 		DEFAULT_LIGHT:
-			return "Default Light"
+			return "Light"
 		HIGH_CONTRAST:
 			return "High Contrast"
 		SOFT_COLOR:
 			return "Soft Color"
 		DARK:
 			return "Dark"
-	return "Default Light"
+	return "Warm"
 
 static func panel_values(preset_name: String) -> Dictionary:
 	match preset_name:
+		WARM:
+			return {
+				"selection_width": 6.0,
+				"selection_padding": 2.0,
+				"player_selection_colors": PackedColorArray([WARM_PLAYER_1, WARM_PLAYER_2]),
+				"cursor_colors": PackedColorArray([WARM_PLAYER_1, WARM_PLAYER_2]),
+			}
 		HIGH_CONTRAST:
 			return {
 				"selection_width": 10.0,
@@ -62,6 +85,8 @@ static func panel_values(preset_name: String) -> Dictionary:
 					Color(1.0, 0.46, 0.18, 1.0),
 				]),
 			}
+	if _is_warm(preset_name):
+		return panel_values(WARM)
 	return {
 		"selection_width": 8.0,
 		"selection_padding": 2.0,
@@ -91,6 +116,9 @@ static func apply_to_cursor(cursor: Node, player_id: int, preset_name: String) -
 		cursor.set("fallback_cursor_color", colors[player_id])
 
 static func apply_to_button(button: BaseButton, preset_name: String) -> void:
+	if _is_warm(preset_name):
+		apply_warm_button(button)
+		return
 	var palette := _palette(preset_name)
 	button.add_theme_color_override("font_color", palette["text"])
 	button.add_theme_color_override("font_hover_color", palette["text_on_accent"])
@@ -102,11 +130,72 @@ static func apply_to_button(button: BaseButton, preset_name: String) -> void:
 	button.add_theme_stylebox_override("focus", _style_box(palette["accent"], palette["accent_border"], 4, 8))
 
 static func apply_to_surface(control: Control, preset_name: String) -> void:
+	if _is_warm(preset_name):
+		var warm_style := warm_box(WARM_SURFACE, 3, 16, 4)
+		if control is Panel:
+			(control as Panel).add_theme_stylebox_override("panel", warm_style)
+		elif control is PanelContainer:
+			(control as PanelContainer).add_theme_stylebox_override("panel", warm_style)
+		return
 	var palette := _palette(preset_name)
 	if control is Panel:
 		(control as Panel).add_theme_stylebox_override("panel", _style_box(palette["surface"], palette["border"], 1, 10))
 	elif control is PanelContainer:
 		(control as PanelContainer).add_theme_stylebox_override("panel", _style_box(palette["surface"], palette["border"], 1, 10))
+
+## Styles a button in the Warm look: cream with a brown outline, yellow on hover, brown when pressed.
+static func apply_warm_button(button: BaseButton) -> void:
+	button.add_theme_color_override("font_color", WARM_INK)
+	button.add_theme_color_override("font_hover_color", WARM_INK)
+	button.add_theme_color_override("font_focus_color", WARM_INK)
+	button.add_theme_color_override("font_pressed_color", WARM_SURFACE)
+	button.add_theme_color_override("font_hover_pressed_color", WARM_SURFACE)
+	button.add_theme_stylebox_override("normal", warm_box(WARM_SURFACE, 2, 12, 3))
+	button.add_theme_stylebox_override("hover", warm_box(WARM_SHARED, 2, 12, 3))
+	button.add_theme_stylebox_override("focus", warm_box(WARM_SHARED, 3, 12, 3))
+	button.add_theme_stylebox_override("pressed", warm_box(WARM_INK, 2, 12, 0))
+	button.add_theme_stylebox_override("hover_pressed", warm_box(WARM_INK, 2, 12, 0))
+
+## Styles buttons, sliders and spin boxes in the Warm look. Other controls are left as they are.
+static func apply_warm_control(control: Control) -> void:
+	if control is BaseButton:
+		apply_warm_button(control as BaseButton)
+	elif control is Slider:
+		var track := warm_box(WARM_SURFACE, 2, 6)
+		track.content_margin_top = 4.0
+		track.content_margin_bottom = 4.0
+		var filled := warm_box(WARM_SHARED, 2, 6)
+		filled.content_margin_top = 4.0
+		filled.content_margin_bottom = 4.0
+		control.add_theme_stylebox_override("slider", track)
+		control.add_theme_stylebox_override("grabber_area", filled)
+		control.add_theme_stylebox_override("grabber_area_highlight", filled)
+	elif control is SpinBox:
+		# The spin box's text field is an internal child, so it's styled through a theme that is saved with the scene.
+		var theme := Theme.new()
+		theme.set_stylebox("normal", "LineEdit", warm_box(WARM_SURFACE, 2, 12, 3))
+		theme.set_stylebox("focus", "LineEdit", warm_box(Color(0, 0, 0, 0), 3, 12))
+		theme.set_color("font_color", "LineEdit", WARM_INK)
+		theme.set_color("caret_color", "LineEdit", WARM_INK)
+		control.theme = theme
+
+## A rounded box with a dark brown outline and an optional drop shadow below it.
+static func warm_box(fill: Color, border_width: int, radius: int, shadow_offset: int = 0, border: Color = WARM_INK) -> StyleBoxFlat:
+	var style := _style_box(fill, border, border_width, radius)
+	if shadow_offset > 0:
+		style.shadow_color = WARM_SHADOW
+		style.shadow_size = 1
+		style.shadow_offset = Vector2(0, shadow_offset)
+	return style
+
+## Makes a label's text look bold with a thin outline in the same color, so no font data is stored in the scene.
+static func make_bold(label: Label, outline_size: int = 1) -> void:
+	label.add_theme_constant_override("outline_size", outline_size)
+	label.add_theme_color_override("font_outline_color", label.get_theme_color("font_color"))
+
+# Warm is the default, so unknown preset names fall back to it.
+static func _is_warm(preset_name: String) -> bool:
+	return preset_name == WARM or not preset_names().has(preset_name)
 
 static func _palette(preset_name: String) -> Dictionary:
 	match preset_name:

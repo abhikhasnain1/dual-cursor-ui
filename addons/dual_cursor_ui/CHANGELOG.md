@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.0
+
+- New warm look for everything the plugin generates: the two-player scene, both demos, and the dock's example panels. Panels are cream with dark brown outlines, player 1 is blue, player 2 is orange, and shared areas are yellow.
+- New Warm theme preset, now the default. Default Light is now called Light.
+- Redrawn fallback cursor: an outlined arrow in the player's color. Its tip now sits exactly on the cursor position; the old one was drawn 16 px off.
+- Sliders, spin boxes and option buttons in the demos match the new style.
+- Panel labels in generated scenes are named Title and Description.
+- Fixed Godot 4.8 warnings about wrapping labels in generated scenes.
+- New logo, icon and screenshots.
+- Tested on Godot 4.6, 4.7 and 4.8.
+
 ## 0.7.0
 
 - Player-aware adapters for native controls: CheckBox, HSlider, VSlider, OptionButton, TabContainer, and SpinBox.

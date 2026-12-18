@@ -270,7 +270,7 @@ func _build_ui() -> void:
 	body.add_child(_paragraph("Opens a separate full-screen demo with every example panel organized in a responsive layout. Use it to test adapters, grids, dialogue, shared events, clocks, logging, and controller navigation in one place."))
 
 	body.add_child(_section("Controller Profile"))
-	body.add_child(_paragraph("DualCursor UI v0.7.0 supports the two-controller workflow. Apply a profile to create or repair the player select/cancel actions."))
+	body.add_child(_paragraph("DualCursor UI supports the two-controller workflow. Apply a profile to create or repair the player select/cancel actions."))
 	_controller_profile = OptionButton.new()
 	_controller_profile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for profile_name in DualCursorInputSetup.profile_names():
@@ -1069,7 +1069,7 @@ func _create_ttrpg_clock_example() -> void:
 	clock_label.custom_minimum_size = Vector2(0, 28)
 	clock_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	clock_label.add_theme_font_size_override("font_size", 14)
-	clock_label.add_theme_color_override("font_color", Color(0.08, 0.12, 0.18, 1.0))
+	clock_label.add_theme_color_override("font_color", DualCursorThemePresets.WARM_INK)
 	var clock_targets_container: GridContainer = panel.find_child("TargetsContainer", true, false) as GridContainer
 	if clock_targets_container:
 		clock_targets_container.add_child(clock_label)
@@ -1173,8 +1173,10 @@ func _new_example_panel(root: Node, base_name: String, position_value: Vector2, 
 	title_label.name = "Title"
 	title_label.text = title
 	title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title_label.custom_minimum_size = Vector2(120, 0)
 	title_label.add_theme_font_size_override("font_size", 17)
-	title_label.add_theme_color_override("font_color", Color(0.08, 0.12, 0.18, 1.0))
+	title_label.add_theme_color_override("font_color", DualCursorThemePresets.WARM_INK)
+	DualCursorThemePresets.make_bold(title_label)
 	content.add_child(title_label)
 	title_label.owner = root
 
@@ -1182,8 +1184,9 @@ func _new_example_panel(root: Node, base_name: String, position_value: Vector2, 
 	description_label.name = "Description"
 	description_label.text = description
 	description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description_label.custom_minimum_size = Vector2(120, 0)
 	description_label.add_theme_font_size_override("font_size", 13)
-	description_label.add_theme_color_override("font_color", Color(0.31, 0.38, 0.48, 1.0))
+	description_label.add_theme_color_override("font_color", DualCursorThemePresets.WARM_MUTED)
 	content.add_child(description_label)
 	description_label.owner = root
 
@@ -1212,8 +1215,9 @@ func _new_example_panel(root: Node, base_name: String, position_value: Vector2, 
 	note_label.name = "UseThis"
 	note_label.text = "Run scene: events print in ExampleLog."
 	note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note_label.custom_minimum_size = Vector2(120, 0)
 	note_label.add_theme_font_size_override("font_size", 12)
-	note_label.add_theme_color_override("font_color", Color(0.31, 0.38, 0.48, 1.0))
+	note_label.add_theme_color_override("font_color", DualCursorThemePresets.WARM_MUTED)
 	content.add_child(note_label)
 	note_label.owner = root
 	return panel
@@ -1222,7 +1226,7 @@ func _add_example_info_block(parent: Control, root: Node, heading_text: String, 
 	var block: PanelContainer = PanelContainer.new()
 	block.name = heading_text.replace(" ", "") + "Info"
 	block.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	block.add_theme_stylebox_override("panel", _dock_style_box(Color(0.965, 0.975, 0.99, 1.0), Color(0.80, 0.86, 0.94, 1.0), 1, 8))
+	block.add_theme_stylebox_override("panel", DualCursorThemePresets.warm_box(DualCursorThemePresets.WARM_BACKGROUND, 2, 10))
 	parent.add_child(block)
 	block.owner = root
 
@@ -1242,15 +1246,17 @@ func _add_example_info_block(parent: Control, root: Node, heading_text: String, 
 	var heading: Label = Label.new()
 	heading.text = heading_text
 	heading.add_theme_font_size_override("font_size", 12)
-	heading.add_theme_color_override("font_color", Color(0.08, 0.12, 0.18, 1.0))
+	heading.add_theme_color_override("font_color", DualCursorThemePresets.WARM_INK)
+	DualCursorThemePresets.make_bold(heading)
 	box.add_child(heading)
 	heading.owner = root
 
 	var body: Label = Label.new()
 	body.text = body_text
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size = Vector2(100, 0)
 	body.add_theme_font_size_override("font_size", 12)
-	body.add_theme_color_override("font_color", Color(0.31, 0.38, 0.48, 1.0))
+	body.add_theme_color_override("font_color", DualCursorThemePresets.WARM_MUTED)
 	box.add_child(body)
 	body.owner = root
 
@@ -1617,7 +1623,7 @@ func _selected_controller_profile() -> String:
 
 func _selected_theme_preset() -> String:
 	if _theme_preset == null or _theme_preset.selected < 0:
-		return DualCursorThemePresets.DEFAULT_LIGHT
+		return DualCursorThemePresets.WARM
 	var metadata = _theme_preset.get_item_metadata(_theme_preset.selected)
 	return str(metadata)
 
@@ -2084,24 +2090,6 @@ func _button(text: String) -> Button:
 	button.text = text
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return button
-
-func _dock_style_box(fill: Color, border: Color, width: int, radius: int) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.border_width_left = width
-	style.border_width_top = width
-	style.border_width_right = width
-	style.border_width_bottom = width
-	style.corner_radius_top_left = radius
-	style.corner_radius_top_right = radius
-	style.corner_radius_bottom_right = radius
-	style.corner_radius_bottom_left = radius
-	style.content_margin_left = 10.0
-	style.content_margin_top = 8.0
-	style.content_margin_right = 10.0
-	style.content_margin_bottom = 8.0
-	return style
 
 func _guide_panel(title: String, description: String, code: String) -> Control:
 	var panel := PanelContainer.new()

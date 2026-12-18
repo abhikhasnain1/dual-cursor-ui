@@ -15,6 +15,12 @@ extends Sprite2D
 @export var fallback_cursor_color: Color = Color(0.2, 0.72, 1.0, 1.0)
 @export var center_on_primary_region_at_ready: bool = true
 
+const FALLBACK_OUTLINE_COLOR := Color(0.227, 0.165, 0.133, 1.0)
+const FALLBACK_ARROW_POINTS: Array[Vector2] = [
+	Vector2(0, 0), Vector2(0, 76), Vector2(19, 59), Vector2(32, 88),
+	Vector2(47, 81), Vector2(34, 53), Vector2(60, 53),
+]
+
 var last_hovered: Control = null
 var _movement_region_rects: Array[Rect2] = []
 var _manager = null
@@ -155,18 +161,48 @@ func _is_inside_any_region(position: Vector2) -> bool:
 	return false
 
 func _create_fallback_texture(color: Color) -> Texture2D:
-	var image := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	# Draws an arrow in the player's color with a dark outline, smoothed by sampling each pixel 4x4 times.
+	var arrow_scale: float = 0.42
+	var outline_width: float = 2.6
+	var padding: int = 4
+	var points := PackedVector2Array()
+	for point in FALLBACK_ARROW_POINTS:
+		points.append(point * arrow_scale + Vector2(padding, padding))
+	var width: int = int(ceil(60.0 * arrow_scale)) + padding * 2
+	var height: int = int(ceil(88.0 * arrow_scale)) + padding * 2
+
+	var image := Image.create(width, height, false, Image.FORMAT_RGBA8)
 	image.fill(Color(0, 0, 0, 0))
+	var samples: int = 4
+	var half_outline: float = outline_width * 0.5
+	for y in height:
+		for x in width:
+			var fill_hits: int = 0
+			var outline_hits: int = 0
+			for sy in samples:
+				for sx in samples:
+					var sample := Vector2(x + (sx + 0.5) / samples, y + (sy + 0.5) / samples)
+					var inside: bool = Geometry2D.is_point_in_polygon(sample, points)
+					var edge_distance: float = _distance_to_outline(sample, points)
+					if inside and edge_distance > half_outline:
+						fill_hits += 1
+					elif inside or edge_distance <= half_outline:
+						outline_hits += 1
+			var hits: int = fill_hits + outline_hits
+			if hits == 0:
+				continue
+			var pixel: Color = (color * float(fill_hits) + FALLBACK_OUTLINE_COLOR * float(outline_hits)) / float(hits)
+			pixel.a = float(hits) / float(samples * samples)
+			image.set_pixel(x, y, pixel)
 
-	for y in 32:
-		for x in 32:
-			if x <= y * 0.55 and y < 28:
-				image.set_pixel(x, y, color)
-			elif x <= y * 0.55 + 1 and y < 29:
-				image.set_pixel(x, y, Color.BLACK)
-
-	for i in 9:
-		image.set_pixel(12 + i, 22 + i, Color.BLACK)
-		image.set_pixel(13 + i, 22 + i, color)
-
+	# Put the arrow's tip exactly on the cursor position.
+	centered = false
+	offset = -Vector2(padding, padding)
 	return ImageTexture.create_from_image(image)
+
+func _distance_to_outline(point: Vector2, polygon: PackedVector2Array) -> float:
+	var best: float = INF
+	for i in polygon.size():
+		var closest: Vector2 = Geometry2D.get_closest_point_to_segment(point, polygon[i], polygon[(i + 1) % polygon.size()])
+		best = min(best, point.distance_to(closest))
+	return best

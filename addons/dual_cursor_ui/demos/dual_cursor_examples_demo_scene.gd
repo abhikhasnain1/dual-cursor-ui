@@ -11,16 +11,17 @@ const SliderAdapterScript := preload("res://addons/dual_cursor_ui/scripts/adapte
 const OptionAdapterScript := preload("res://addons/dual_cursor_ui/scripts/adapters/dual_cursor_option_adapter.gd")
 const SpinBoxAdapterScript := preload("res://addons/dual_cursor_ui/scripts/adapters/dual_cursor_spin_box_adapter.gd")
 const DualCursorInputSetup := preload("res://addons/dual_cursor_ui/scripts/dual_cursor_input_setup.gd")
+const ThemePresets := preload("res://addons/dual_cursor_ui/scripts/dual_cursor_theme_presets.gd")
 const PANEL_OCCUPANCY_ALLOW_MULTIPLE := 0
 const PANEL_OCCUPANCY_FIRST_PLAYER_LOCKS := 1
 
-const COLOR_APP_BG: Color = Color(0.94, 0.965, 0.985, 1.0)
-const COLOR_SURFACE: Color = Color(1.0, 1.0, 1.0, 0.98)
-const COLOR_TEXT: Color = Color(0.08, 0.12, 0.18, 1.0)
-const COLOR_MUTED: Color = Color(0.34, 0.40, 0.50, 1.0)
-const COLOR_BORDER: Color = Color(0.76, 0.83, 0.92, 1.0)
-const COLOR_P1: Color = Color(0.0, 0.42, 0.78, 1.0)
-const COLOR_P2: Color = Color(0.86, 0.28, 0.12, 1.0)
+const COLOR_APP_BG: Color = ThemePresets.WARM_BACKGROUND
+const COLOR_SURFACE: Color = ThemePresets.WARM_SURFACE
+const COLOR_TEXT: Color = ThemePresets.WARM_INK
+const COLOR_MUTED: Color = ThemePresets.WARM_MUTED
+const COLOR_BORDER: Color = ThemePresets.WARM_INK
+const COLOR_P1: Color = ThemePresets.WARM_PLAYER_1
+const COLOR_P2: Color = ThemePresets.WARM_PLAYER_2
 
 var _manager: Node
 var _travel_region: ColorRect
@@ -87,7 +88,8 @@ func _build_scene() -> void:
 	screen.add_theme_constant_override("separation", 8)
 	margin.add_child(screen)
 
-	var title: Label = _label("DualCursor UI Example Panels Demo", 20, COLOR_TEXT)
+	var title: Label = _label("DualCursor UI Example Panels Demo", 24, COLOR_TEXT)
+	ThemePresets.make_bold(title, 2)
 	screen.add_child(title)
 
 	var subtitle: Label = _label("Move into a card to switch to controller navigation. Left/right changes adapted widgets; B/Circle exits.", 12, COLOR_MUTED)
@@ -98,8 +100,8 @@ func _build_scene() -> void:
 	_examples_grid.name = "ExamplesGrid"
 	_examples_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_examples_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_examples_grid.add_theme_constant_override("h_separation", 12)
-	_examples_grid.add_theme_constant_override("v_separation", 12)
+	_examples_grid.add_theme_constant_override("h_separation", 16)
+	_examples_grid.add_theme_constant_override("v_separation", 16)
 	screen.add_child(_examples_grid)
 
 	_add_settings_panel()
@@ -115,7 +117,7 @@ func _build_scene() -> void:
 	_event_log.scroll_following = true
 	_event_log.custom_minimum_size = Vector2(0, 78)
 	_event_log.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_event_log.add_theme_stylebox_override("normal", _style_box(Color(1, 1, 1, 0.96), COLOR_BORDER, 1, 10))
+	_event_log.add_theme_stylebox_override("normal", ThemePresets.warm_box(COLOR_SURFACE, 2, 14, 4))
 	_event_log.add_theme_color_override("default_color", COLOR_TEXT)
 	screen.add_child(_event_log)
 
@@ -289,7 +291,7 @@ func _example_card(node_name: String, title: String, description: String, genera
 	backing.set_anchors_preset(Control.PRESET_FULL_RECT)
 	backing.set_offsets_preset(Control.PRESET_FULL_RECT)
 	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	backing.add_theme_stylebox_override("panel", _style_box(COLOR_SURFACE, COLOR_BORDER, 1, 12))
+	backing.add_theme_stylebox_override("panel", ThemePresets.warm_box(COLOR_SURFACE, 3, 16, 4))
 	panel.add_child(backing)
 
 	var margin: MarginContainer = MarginContainer.new()
@@ -309,7 +311,9 @@ func _example_card(node_name: String, title: String, description: String, genera
 	content.add_theme_constant_override("separation", 3)
 	margin.add_child(content)
 
-	content.add_child(_label(title, 15, COLOR_TEXT))
+	var title_label: Label = _label(title, 16, COLOR_TEXT)
+	ThemePresets.make_bold(title_label)
+	content.add_child(title_label)
 	var body: Label = _label(description, 11, COLOR_MUTED)
 	body.clip_text = true
 	content.add_child(body)
@@ -350,8 +354,7 @@ func _finish_panel(panel: Control, targets: Array[Control], panel_script: Script
 			targets_container.add_child(target)
 		else:
 			panel.add_child(target)
-		if target is BaseButton:
-			_style_button(target as BaseButton)
+		ThemePresets.apply_warm_control(target)
 		paths.append(panel.get_path_to(target))
 	panel.set("navigation_targets", paths)
 	if panel_script == GridNavigationPanelScript:
@@ -365,7 +368,7 @@ func _configure_panel(panel: Control, owner_player_id: int, occupancy_policy: in
 	panel.set("owner_player_id", owner_player_id)
 	panel.set("occupancy_policy", occupancy_policy)
 	panel.set("hit_priority", 50)
-	panel.set("selection_width", 8.0)
+	panel.set("selection_width", 6.0)
 	panel.set("selection_padding", 2.0)
 	panel.set("player_selection_colors", PackedColorArray([COLOR_P1, COLOR_P2]))
 
@@ -457,14 +460,7 @@ func _label(text: String, font_size: int, color: Color) -> Label:
 	return label
 
 func _style_button(button: BaseButton) -> void:
-	button.add_theme_color_override("font_color", COLOR_TEXT)
-	button.add_theme_color_override("font_hover_color", Color(1, 1, 1, 1))
-	button.add_theme_color_override("font_pressed_color", Color(1, 1, 1, 1))
-	button.add_theme_color_override("font_focus_color", Color(1, 1, 1, 1))
-	button.add_theme_stylebox_override("normal", _style_box(Color(0.98, 0.99, 1.0, 1), COLOR_BORDER, 1, 8))
-	button.add_theme_stylebox_override("hover", _style_box(COLOR_P1, Color(0.0, 0.18, 0.42, 1), 4, 8))
-	button.add_theme_stylebox_override("pressed", _style_box(Color(0.02, 0.22, 0.48, 1), Color(0.02, 0.22, 0.48, 1), 2, 8))
-	button.add_theme_stylebox_override("focus", _style_box(COLOR_P1, Color(0.0, 0.18, 0.42, 1), 4, 8))
+	ThemePresets.apply_warm_button(button)
 
 func _style_box(fill: Color, border: Color, border_width: int, radius: int) -> StyleBoxFlat:
 	var style: StyleBoxFlat = StyleBoxFlat.new()
