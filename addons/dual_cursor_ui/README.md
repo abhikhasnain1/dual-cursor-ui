@@ -157,7 +157,7 @@ Use **Add/Toggle Debug Overlay** in the dock to draw cursor movement regions and
 
 Use **Add/Toggle Runtime Event Monitor** when a scene runs but game logic is not responding as expected. It adds a `DualCursorEventMonitor` overlay that records which player entered a panel, activated a target, was denied, selected a dialogue choice, or triggered a narrative-router event.
 
-Use **Theme Preset** to apply Warm (the default), Light, High Contrast, Soft Color, or Dark styling to generated runtime nodes or selected navigation panels.
+Use **Theme Preset** to apply Scoreboard (the default), Light, High Contrast, Soft Color, or Dark styling to generated runtime nodes or selected navigation panels.
 
 ## Limitations
 
@@ -170,3 +170,7 @@ DualCursor UI does not make every existing Godot `Control` automatically multifo
 - [API](docs/API.md): every node, its properties, and its signals.
 - [Validation](docs/VALIDATION.md): what the scene validator checks.
 - [Changelog](CHANGELOG.md): what changed in each version.
+
+## Credits
+
+The Scoreboard style uses the Barlow Semi Condensed font by The Barlow Project Authors, included in `fonts/` under the SIL Open Font License (`fonts/OFL.txt`).

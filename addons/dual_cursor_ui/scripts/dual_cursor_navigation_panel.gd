@@ -20,6 +20,14 @@ enum OccupancyPolicy { ALLOW_MULTIPLE, FIRST_PLAYER_LOCKS }
 ])
 @export var selection_padding: float = 6.0
 @export var selection_width: float = 3.0
+## Corner radius of a selected target's highlight.
+@export var selection_corner_radius: int = 8
+## Text color of a selected target.
+@export var selection_font_color: Color = Color(1.0, 1.0, 1.0, 1.0)
+## Border color of a selected target. Fully transparent means a darker shade of the player's color.
+@export var selection_border_color: Color = Color(0.0, 0.0, 0.0, 0.0)
+## Draws an outline around the selected target, behind it.
+@export var draw_selection_frame: bool = true
 
 signal navigation_entered(player_id: int, cursor: Node)
 signal navigation_exited(player_id: int, cursor: Node)
@@ -233,23 +241,24 @@ func _apply_target_visual(target: Control, color: Color) -> void:
 
 	if target is BaseButton:
 		var button: BaseButton = target as BaseButton
-		button.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
-		button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0, 1.0))
-		button.add_theme_color_override("font_pressed_color", Color(1.0, 1.0, 1.0, 1.0))
-		button.add_theme_stylebox_override("normal", _selection_style_box(selected_color, selected_color.darkened(0.45), selection_width))
-		button.add_theme_stylebox_override("hover", _selection_style_box(selected_color.lightened(0.08), selected_color.darkened(0.55), selection_width))
-		button.add_theme_stylebox_override("focus", _selection_style_box(selected_color, selected_color.darkened(0.45), selection_width))
+		var margins_from: StyleBox = _selection_visuals[target].get("normal_style") as StyleBox
+		button.add_theme_color_override("font_color", selection_font_color)
+		button.add_theme_color_override("font_hover_color", selection_font_color)
+		button.add_theme_color_override("font_pressed_color", selection_font_color)
+		button.add_theme_stylebox_override("normal", _selection_style_box(selected_color, _selection_border(selected_color, 0.45), selection_width, margins_from))
+		button.add_theme_stylebox_override("hover", _selection_style_box(selected_color.lightened(0.08), _selection_border(selected_color, 0.55), selection_width, margins_from))
+		button.add_theme_stylebox_override("focus", _selection_style_box(selected_color, _selection_border(selected_color, 0.45), selection_width, margins_from))
 		return
 
 	var backing: Control = target.get_node_or_null("Background") as Control
 	if backing:
 		backing.modulate = selected_color.lightened(0.22)
 		if backing is Panel:
-			(backing as Panel).add_theme_stylebox_override("panel", _selection_style_box(selected_color, selected_color.darkened(0.45), selection_width))
+			(backing as Panel).add_theme_stylebox_override("panel", _selection_style_box(selected_color, _selection_border(selected_color, 0.45), selection_width))
 
 	var label: Label = target.find_child("Label", true, false) as Label
 	if label:
-		label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
+		label.add_theme_color_override("font_color", selection_font_color)
 
 func _restore_target_visual(target: Control) -> void:
 	if target == null:
@@ -288,7 +297,12 @@ func _restore_target_visual(target: Control) -> void:
 
 	_selection_visuals.erase(target)
 
-func _selection_style_box(fill: Color, border: Color, width: float) -> StyleBoxFlat:
+func _selection_border(color: Color, darken: float) -> Color:
+	if selection_border_color.a > 0.0:
+		return selection_border_color
+	return color.darkened(darken)
+
+func _selection_style_box(fill: Color, border: Color, width: float, margins_from: StyleBox = null) -> StyleBoxFlat:
 	var style: StyleBoxFlat = StyleBoxFlat.new()
 	style.bg_color = fill
 	style.border_color = border
@@ -297,14 +311,20 @@ func _selection_style_box(fill: Color, border: Color, width: float) -> StyleBoxF
 	style.border_width_top = border_width
 	style.border_width_right = border_width
 	style.border_width_bottom = border_width
-	style.corner_radius_top_left = 8
-	style.corner_radius_top_right = 8
-	style.corner_radius_bottom_right = 8
-	style.corner_radius_bottom_left = 8
+	style.corner_radius_top_left = selection_corner_radius
+	style.corner_radius_top_right = selection_corner_radius
+	style.corner_radius_bottom_right = selection_corner_radius
+	style.corner_radius_bottom_left = selection_corner_radius
 	style.content_margin_left = 10.0
 	style.content_margin_top = 6.0
 	style.content_margin_right = 10.0
 	style.content_margin_bottom = 6.0
+	# Keep the target's own text padding so its label doesn't jump when selected.
+	if margins_from:
+		for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			var margin: float = margins_from.get_content_margin(side)
+			if margin >= 0.0:
+				style.set_content_margin(side, margin)
 	return style
 
 func _draw() -> void:
@@ -317,6 +337,8 @@ func _draw() -> void:
 		var local_position := get_global_transform().affine_inverse() * global_rect.position
 		var selection_rect: Rect2 = Rect2(local_position, global_rect.size)
 		var selection_color: Color = _get_selection_color(int(player_id))
+		if not draw_selection_frame:
+			continue
 		var fill_color: Color = selection_color
 		fill_color.a = 0.72
 		draw_rect(selection_rect, fill_color, true)

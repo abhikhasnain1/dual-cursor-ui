@@ -13,16 +13,15 @@ const SpinBoxAdapterScript := preload("res://addons/dual_cursor_ui/scripts/adapt
 const DualCursorInputSetup := preload("res://addons/dual_cursor_ui/scripts/dual_cursor_input_setup.gd")
 const ThemePresets := preload("res://addons/dual_cursor_ui/scripts/dual_cursor_theme_presets.gd")
 const MIN_LAYOUT_SIZE: Vector2 = Vector2(1280, 720)
-const COLOR_APP_BG: Color = ThemePresets.WARM_BACKGROUND
-const COLOR_SURFACE: Color = ThemePresets.WARM_SURFACE
-const COLOR_TEXT: Color = ThemePresets.WARM_INK
-const COLOR_MUTED_TEXT: Color = ThemePresets.WARM_MUTED
-const COLOR_P1: Color = ThemePresets.WARM_PLAYER_1_TINT
-const COLOR_P2: Color = ThemePresets.WARM_PLAYER_2_TINT
-const COLOR_SHARED: Color = ThemePresets.WARM_SHARED_TINT
-const COLOR_P1_ACCENT: Color = ThemePresets.WARM_PLAYER_1
-const COLOR_P2_ACCENT: Color = ThemePresets.WARM_PLAYER_2
-const COLOR_SHARED_ACCENT: Color = ThemePresets.WARM_SHARED
+const COLOR_APP_BG: Color = ThemePresets.SCOREBOARD_BACKGROUND
+const COLOR_SURFACE: Color = ThemePresets.SCOREBOARD_SURFACE
+const COLOR_ROW: Color = ThemePresets.SCOREBOARD_ROW
+const COLOR_TEXT: Color = ThemePresets.SCOREBOARD_TEXT
+const COLOR_LABEL: Color = ThemePresets.SCOREBOARD_LABEL
+const COLOR_MUTED_TEXT: Color = ThemePresets.SCOREBOARD_MUTED
+const COLOR_P1_ACCENT: Color = ThemePresets.SCOREBOARD_PLAYER_1
+const COLOR_P2_ACCENT: Color = ThemePresets.SCOREBOARD_PLAYER_2
+const COLOR_SHARED_ACCENT: Color = ThemePresets.SCOREBOARD_SHARED
 
 var _manager: Node
 var _event_log: RichTextLabel
@@ -74,6 +73,7 @@ func _configure_root() -> void:
 func _build_demo() -> void:
 	_configure_root()
 	_set_demo_background()
+	theme = ThemePresets.scoreboard_theme()
 
 	var root: Control = Control.new()
 	root.name = "DemoRoot"
@@ -96,17 +96,16 @@ func _build_demo() -> void:
 	_manager.connect("navigation_denied", Callable(self, "_on_navigation_denied"))
 	_manager.connect("navigation_target_activated", Callable(self, "_on_navigation_target_activated"))
 
-	var title: Label = _label("DualCursor UI Panel Navigation Demo", Vector2(30, 16), Vector2(760, 28), 24)
+	var title: Label = _label("DualCursor UI", Vector2(30, 16), Vector2(760, 40), 30)
 	title.name = "Title"
-	title.add_theme_color_override("font_color", COLOR_TEXT)
-	ThemePresets.make_bold(title, 2)
+	ThemePresets.style_heading(title, 30, COLOR_TEXT, 1)
 	root.add_child(title)
 
-	var p1_region: ColorRect = _region("Player1Region", Vector2(30, 60), Vector2(380, 330), COLOR_P1, "Player 1 private space", COLOR_P1_ACCENT)
+	var p1_region: ColorRect = _region("Player1Region", Vector2(30, 60), Vector2(380, 330), "Player 1 / private", COLOR_P1_ACCENT, COLOR_P1_ACCENT)
 	root.add_child(p1_region)
-	var p2_region: ColorRect = _region("Player2Region", Vector2(870, 60), Vector2(380, 330), COLOR_P2, "Player 2 private space", COLOR_P2_ACCENT)
+	var p2_region: ColorRect = _region("Player2Region", Vector2(870, 60), Vector2(380, 330), "Player 2 / private", COLOR_P2_ACCENT, COLOR_P2_ACCENT)
 	root.add_child(p2_region)
-	var shared_region: ColorRect = _region("SharedRegion", Vector2(430, 60), Vector2(420, 590), COLOR_SHARED, "Shared space", COLOR_SHARED_ACCENT)
+	var shared_region: ColorRect = _region("SharedRegion", Vector2(430, 60), Vector2(420, 590), "Shared", COLOR_SHARED_ACCENT, COLOR_LABEL)
 	root.add_child(shared_region)
 
 	_navigation_panel(
@@ -204,14 +203,14 @@ func _build_demo() -> void:
 		Vector2(20, 540),
 		Vector2(380, 170),
 		"Shared settings adapters",
-		"Native controls report which player changed them."
+		"Widgets report which player used them."
 	)
 
-	_status = _label("Status: move into a panel to switch from cursor movement to controller navigation. Press B/Circle to exit.", Vector2(30, 410), Vector2(800, 42), 15)
+	_status = _label("Move into a panel to switch to controller navigation. B/Circle exits.", Vector2(30, 410), Vector2(800, 42), 13)
 	_status.name = "Status"
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.custom_minimum_size = Vector2(100, 30)
-	_status.add_theme_color_override("font_color", COLOR_TEXT)
+	ThemePresets.style_heading(_status, 13, COLOR_TEXT, 1)
 	root.add_child(_status)
 
 	_event_log = RichTextLabel.new()
@@ -221,15 +220,14 @@ func _build_demo() -> void:
 	_event_log.bbcode_enabled = true
 	_event_log.fit_content = false
 	_event_log.scroll_following = true
-	_event_log.add_theme_color_override("default_color", COLOR_MUTED_TEXT)
-	_event_log.add_theme_stylebox_override("normal", ThemePresets.warm_box(COLOR_SURFACE, 2, 14, 4))
+	_event_log.add_theme_stylebox_override("normal", ThemePresets.scoreboard_panel_box())
 	root.add_child(_event_log)
 
-	var help: Label = _label("Private panels reject the other player. List panels move through a menu. Grid panels move by rows and columns. Adapter controls are normal Godot widgets that emit player-aware signals.", Vector2(870, 430), Vector2(380, 110), 15)
+	var help: Label = _label("Private panels reject the other player. One-at-a-time panels lock to the first player in; together panels let both act. Grid panels move by rows and columns, and the settings are normal Godot widgets that report which player changed them.", Vector2(870, 430), Vector2(380, 110), 13)
 	help.name = "Help"
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.custom_minimum_size = Vector2(100, 30)
-	help.add_theme_color_override("font_color", COLOR_MUTED_TEXT)
+	ThemePresets.style_body(help, 13, COLOR_MUTED_TEXT)
 	root.add_child(help)
 
 	_add_cursor(root, "Cursor1", 0, _travel_region, [], "interact_p1", "cancel_p1", COLOR_P1_ACCENT)
@@ -248,7 +246,8 @@ func _layout_demo() -> void:
 	if viewport_size.x <= 1.0 or viewport_size.y <= 1.0:
 		viewport_size = size
 
-	var layout_scale: float = min(1.0, min(viewport_size.x / MIN_LAYOUT_SIZE.x, viewport_size.y / MIN_LAYOUT_SIZE.y))
+	# Scale the whole layout to the screen, up as well as down, so it stays readable on a TV.
+	var layout_scale: float = min(viewport_size.x / MIN_LAYOUT_SIZE.x, viewport_size.y / MIN_LAYOUT_SIZE.y)
 	if layout_scale <= 0.0:
 		layout_scale = 1.0
 	var layout_size: Vector2 = viewport_size / layout_scale
@@ -294,61 +293,76 @@ func _layout_demo() -> void:
 		title.position = Vector2(margin, 12.0)
 		title.size = Vector2(content_w, 30.0)
 
-	var panel_top_y: float = 52.0
-	var panel_stack_gap: float = clamp(gap * 0.55, 12.0, 22.0)
-	var private_panel_w: float = max(150.0, left_w - gap * 2.0)
+	var panel_top_y: float = 46.0
+	var panel_stack_gap: float = clamp(gap * 0.4, 12.0, 18.0)
+	var private_panel_w: float = left_w
 	var private_menu_h: float = _panel_content_height(3, 30.0)
 	var private_dialogue_h: float = _panel_content_height(3, 30.0)
 	var private_second_y: float = panel_top_y + private_menu_h + panel_stack_gap
 	_layout_navigation_panel(
 		"DemoRoot/Player1Region/P1PrivatePanel",
-		Vector2(gap, panel_top_y),
+		Vector2(0.0, panel_top_y),
 		Vector2(private_panel_w, private_menu_h)
 	)
 	_layout_navigation_panel(
 		"DemoRoot/Player1Region/P1DialoguePanel",
-		Vector2(gap, private_second_y),
+		Vector2(0.0, private_second_y),
 		Vector2(private_panel_w, private_dialogue_h)
 	)
-	private_panel_w = max(150.0, right_w - gap * 2.0)
+	private_panel_w = right_w
 	_layout_navigation_panel(
 		"DemoRoot/Player2Region/P2PrivatePanel",
-		Vector2(gap, panel_top_y),
+		Vector2(0.0, panel_top_y),
 		Vector2(private_panel_w, private_menu_h)
 	)
 	_layout_navigation_panel(
 		"DemoRoot/Player2Region/P2DialoguePanel",
-		Vector2(gap, private_second_y),
+		Vector2(0.0, private_second_y),
 		Vector2(private_panel_w, private_dialogue_h)
 	)
 
-	var shared_inner_w: float = max(260.0, center_w - gap * 2.0)
-	var two_col_gap: float = clamp(center_w * 0.08, 28.0, 80.0)
+	var shared_inner_w: float = center_w
+	var two_col_gap: float = clamp(center_w * 0.02, 14.0, 22.0)
 	var shared_col_w: float = (shared_inner_w - two_col_gap) * 0.5
-	var top_panel_h: float = _panel_content_height(3, 38.0)
+	# On short screens, use slimmer rows and put the shop and settings side by side.
+	var compact: bool = region_h < 560.0
+	var top_panel_h: float = _panel_content_height(3, 30.0 if compact else 38.0)
 	_layout_navigation_panel(
 		"DemoRoot/SharedRegion/SharedExclusivePanel",
-		Vector2(gap, panel_top_y),
+		Vector2(0.0, panel_top_y),
 		Vector2(shared_col_w, top_panel_h)
 	)
 	_layout_navigation_panel(
 		"DemoRoot/SharedRegion/SharedSimultaneousPanel",
-		Vector2(gap + shared_col_w + two_col_gap, panel_top_y),
+		Vector2(shared_col_w + two_col_gap, panel_top_y),
 		Vector2(shared_col_w, top_panel_h)
 	)
 	var shared_grid_y: float = panel_top_y + top_panel_h + panel_stack_gap
 	var adapter_h: float = _panel_content_height(4, 30.0)
-	var shared_grid_h: float = max(118.0, region_h - shared_grid_y - adapter_h - panel_stack_gap * 2.0)
-	_layout_grid_panel(
-		"DemoRoot/SharedRegion/SharedShopGrid",
-		Vector2(gap, shared_grid_y),
-		Vector2(shared_inner_w, shared_grid_h)
-	)
-	_layout_navigation_panel(
-		"DemoRoot/SharedRegion/SharedSettingsAdapters",
-		Vector2(gap, shared_grid_y + shared_grid_h + panel_stack_gap),
-		Vector2(shared_inner_w, adapter_h)
-	)
+	var stacked_grid_h: float = region_h - shared_grid_y - adapter_h - panel_stack_gap * 2.0
+	if stacked_grid_h >= 140.0:
+		_layout_grid_panel(
+			"DemoRoot/SharedRegion/SharedShopGrid",
+			Vector2(0.0, shared_grid_y),
+			Vector2(shared_inner_w, stacked_grid_h)
+		)
+		_layout_navigation_panel(
+			"DemoRoot/SharedRegion/SharedSettingsAdapters",
+			Vector2(0.0, shared_grid_y + stacked_grid_h + panel_stack_gap),
+			Vector2(shared_inner_w, adapter_h)
+		)
+	else:
+		var lower_h: float = max(150.0, region_h - shared_grid_y - panel_stack_gap)
+		_layout_grid_panel(
+			"DemoRoot/SharedRegion/SharedShopGrid",
+			Vector2(0.0, shared_grid_y),
+			Vector2(shared_col_w, lower_h)
+		)
+		_layout_navigation_panel(
+			"DemoRoot/SharedRegion/SharedSettingsAdapters",
+			Vector2(shared_col_w + two_col_gap, shared_grid_y),
+			Vector2(shared_col_w, lower_h)
+		)
 
 	call_deferred("_refresh_cursors")
 
@@ -367,9 +381,8 @@ func _layout_rect(path: String, position_value: Vector2, size_value: Vector2) ->
 		if title == null:
 			title = control.get_child(0) as Label
 		if title:
-			title.position = Vector2(14, 12)
-			# A zero width lets the title pill shrink to fit its text.
-			title.size = Vector2(0, 28) if frame else Vector2(size_value.x - 24, 28)
+			title.position = Vector2(0, 16) if frame else Vector2(12, 10)
+			title.size = Vector2(size_value.x, 20) if frame else Vector2(size_value.x - 24, 28)
 
 func _layout_navigation_panel(path: String, position_value: Vector2, size_value: Vector2) -> void:
 	var panel: Control = get_node_or_null(path) as Control
@@ -387,28 +400,28 @@ func _layout_navigation_panel(path: String, position_value: Vector2, size_value:
 	if panel.get_child_count() > 1:
 		title = panel.get_child(1) as Control
 	if title:
-		title.position = Vector2(10, 8)
-		title.size = Vector2(size_value.x - 20, 26)
+		title.position = Vector2(14, 10)
+		title.size = Vector2(size_value.x - 28, 24)
 
 	var description: Control = null
 	if panel.get_child_count() > 2:
 		description = panel.get_child(2) as Control
 	if description:
-		description.position = Vector2(10, 32)
-		description.size = Vector2(size_value.x - 20, 30)
+		description.position = Vector2(14, 34)
+		description.size = Vector2(size_value.x - 28, 30)
 
 	var first_target_index: int = 3
 	var target_count: int = max(1, panel.get_child_count() - first_target_index)
 	var row_gap: float = 6.0
-	var row_h: float = max(30.0, min(42.0, (size_value.y - 70.0 - row_gap * float(target_count - 1)) / float(target_count)))
+	var row_h: float = max(26.0, min(42.0, (size_value.y - 70.0 - row_gap * float(target_count - 1)) / float(target_count)))
 	var start_y: float = 68.0
 	for child_index in range(first_target_index, panel.get_child_count()):
 		var target: Control = panel.get_child(child_index) as Control
 		if target == null:
 			continue
 		var target_i: int = child_index - first_target_index
-		target.position = Vector2(10, start_y + float(target_i) * (row_h + row_gap))
-		target.size = Vector2(size_value.x - 20, row_h)
+		target.position = Vector2(14, start_y + float(target_i) * (row_h + row_gap))
+		target.size = Vector2(size_value.x - 28, row_h)
 		target.pivot_offset = target.size * 0.5
 		var target_backing: Control = target.get_node_or_null("Background") as Control
 		if target_backing:
@@ -433,7 +446,7 @@ func _layout_grid_panel(path: String, position_value: Vector2, size_value: Vecto
 	var rows: int = int(ceil(float(target_count) / float(columns)))
 	var gap: float = 6.0
 	var start_y: float = 68.0
-	var available_w: float = size_value.x - 20.0
+	var available_w: float = size_value.x - 28.0
 	var available_h: float = size_value.y - start_y - 10.0
 	var cell_w: float = (available_w - gap * float(columns - 1)) / float(columns)
 	var cell_h: float = max(30.0, (available_h - gap * float(rows - 1)) / float(rows))
@@ -444,7 +457,7 @@ func _layout_grid_panel(path: String, position_value: Vector2, size_value: Vecto
 		var target_i: int = child_index - first_target_index
 		var column: int = target_i % columns
 		var row: int = int(target_i / columns)
-		target.position = Vector2(10.0 + float(column) * (cell_w + gap), start_y + float(row) * (cell_h + gap))
+		target.position = Vector2(14.0 + float(column) * (cell_w + gap), start_y + float(row) * (cell_h + gap))
 		target.size = Vector2(cell_w, cell_h)
 		target.pivot_offset = target.size * 0.5
 
@@ -461,32 +474,23 @@ func _refresh_cursors() -> void:
 		if cursor and cursor.has_method("refresh_movement_regions"):
 			cursor.refresh_movement_regions()
 
-func _region(node_name: String, position_value: Vector2, size_value: Vector2, color: Color, title: String, accent: Color) -> ColorRect:
+func _region(node_name: String, position_value: Vector2, size_value: Vector2, title: String, accent: Color, label_color: Color) -> ColorRect:
 	var region: ColorRect = ColorRect.new()
 	region.name = node_name
 	region.position = position_value
 	region.size = size_value
-	region.color = Color(color, 0.0)
+	region.color = Color(accent, 0.0)
 
 	var frame: Panel = Panel.new()
 	frame.name = "Frame"
 	frame.size = size_value
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.add_theme_stylebox_override("panel", ThemePresets.warm_box(color, 3, 22))
+	frame.add_theme_stylebox_override("panel", ThemePresets.scoreboard_region_box(accent))
 	region.add_child(frame)
 
-	var title_label: Label = _label(title, Vector2(14, 12), Vector2(0, 28), 15)
+	var title_label: Label = _label(title, Vector2(0, 16), Vector2(size_value.x, 20), 13)
 	title_label.name = "Title"
-	title_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	var pill: StyleBoxFlat = ThemePresets.warm_box(accent, 2, 14)
-	pill.content_margin_left = 12.0
-	pill.content_margin_right = 12.0
-	pill.content_margin_top = 2.0
-	pill.content_margin_bottom = 2.0
-	title_label.add_theme_stylebox_override("normal", pill)
-	var on_dark_accent: bool = accent.get_luminance() < 0.6
-	title_label.add_theme_color_override("font_color", COLOR_SURFACE if on_dark_accent else COLOR_TEXT)
-	ThemePresets.make_bold(title_label)
+	ThemePresets.style_heading(title_label, 13, label_color, 3)
 	region.add_child(title_label)
 	return region
 
@@ -501,29 +505,26 @@ func _navigation_panel(parent: Control, node_name: String, position_value: Vecto
 	panel.set("owner_player_id", owner_player_id)
 	panel.set("occupancy_policy", occupancy_policy)
 	panel.set("hit_priority", 50)
-	panel.set("selection_width", 6.0)
-	panel.set("selection_padding", 2.0)
-	panel.set("player_selection_colors", PackedColorArray([COLOR_P1_ACCENT, COLOR_P2_ACCENT]))
+	ThemePresets.apply_to_navigation_panel(panel, ThemePresets.SCOREBOARD)
 
 	var backing: Panel = Panel.new()
 	backing.name = "Background"
 	backing.position = Vector2.ZERO
 	backing.size = size_value
 	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	backing.add_theme_stylebox_override("panel", ThemePresets.warm_box(COLOR_SURFACE, 3, 16, 4))
+	backing.add_theme_stylebox_override("panel", ThemePresets.scoreboard_panel_box())
 	panel.add_child(backing)
 
-	var title_label: Label = _label(title, Vector2(10, 8), Vector2(size_value.x - 20, 26), 15)
+	var title_label: Label = _label(title, Vector2(14, 10), Vector2(size_value.x - 28, 24), 17)
 	title_label.name = "Title"
-	title_label.add_theme_color_override("font_color", COLOR_TEXT)
-	ThemePresets.make_bold(title_label)
+	ThemePresets.style_heading(title_label, 17, COLOR_TEXT)
 	panel.add_child(title_label)
 
 	var description_label: Label = _label(description, Vector2(10, 32), Vector2(size_value.x - 20, 36), 12)
 	description_label.name = "Description"
 	description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description_label.custom_minimum_size = Vector2(100, 26)
-	description_label.add_theme_color_override("font_color", COLOR_MUTED_TEXT)
+	ThemePresets.style_body(description_label, 12, COLOR_MUTED_TEXT)
 	panel.add_child(description_label)
 
 	var target_paths: Array[NodePath] = []
@@ -532,7 +533,7 @@ func _navigation_panel(parent: Control, node_name: String, position_value: Vecto
 		if use_buttons:
 			var button: Button = Button.new()
 			button.text = str(choices[i])
-			_apply_button_theme(button)
+			_apply_button_theme(button, i + 1)
 			target = button
 		else:
 			target = _dialogue_choice(str(choices[i]), Vector2(size_value.x - 20, 42))
@@ -549,6 +550,11 @@ func _grid_navigation_panel(parent: Control, node_name: String, position_value: 
 	var panel: Control = _navigation_panel(parent, node_name, position_value, size_value, title, description, owner_player_id, occupancy_policy, choices, true)
 	var target_paths: Array[NodePath] = panel.get("navigation_targets")
 	panel.set_script(GridNavigationPanelScript)
+	# Changing the script resets its settings, so apply the panel style again.
+	ThemePresets.apply_to_navigation_panel(panel, ThemePresets.SCOREBOARD)
+	panel.set("owner_player_id", owner_player_id)
+	panel.set("occupancy_policy", occupancy_policy)
+	panel.set("hit_priority", 50)
 	panel.set("columns", columns)
 	panel.set("wrap_columns", true)
 	panel.set("wrap_rows", false)
@@ -558,6 +564,11 @@ func _grid_navigation_panel(parent: Control, node_name: String, position_value: 
 		var target: Control = panel.get_node_or_null(target_path) as Control
 		if target:
 			target.set_meta(metadata_key, str(target.name).to_snake_case())
+			var number: Node = target.get_node_or_null("Number")
+			if number:
+				target.remove_child(number)
+				number.free()
+			ThemePresets.apply_scoreboard_button(target as BaseButton, true)
 	return panel
 
 func _dialogue_panel(parent: Control, node_name: String, position_value: Vector2, size_value: Vector2, title: String, description: String, owner_player_id: int, occupancy_policy: int, dialogue_choices: Array) -> Control:
@@ -571,39 +582,36 @@ func _dialogue_panel(parent: Control, node_name: String, position_value: Vector2
 	panel.set("owner_player_id", owner_player_id)
 	panel.set("occupancy_policy", occupancy_policy)
 	panel.set("hit_priority", 50)
-	panel.set("selection_width", 6.0)
-	panel.set("selection_padding", 2.0)
-	panel.set("player_selection_colors", PackedColorArray([COLOR_P1_ACCENT, COLOR_P2_ACCENT]))
+	ThemePresets.apply_to_navigation_panel(panel, ThemePresets.SCOREBOARD)
 
 	var backing: Panel = Panel.new()
 	backing.name = "Background"
 	backing.position = Vector2.ZERO
 	backing.size = size_value
 	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	backing.add_theme_stylebox_override("panel", ThemePresets.warm_box(COLOR_SURFACE, 3, 16, 4))
+	backing.add_theme_stylebox_override("panel", ThemePresets.scoreboard_panel_box())
 	panel.add_child(backing)
 
-	var title_label: Label = _label(title, Vector2(10, 8), Vector2(size_value.x - 20, 26), 15)
+	var title_label: Label = _label(title, Vector2(14, 10), Vector2(size_value.x - 28, 24), 17)
 	title_label.name = "Title"
-	title_label.add_theme_color_override("font_color", COLOR_TEXT)
-	ThemePresets.make_bold(title_label)
+	ThemePresets.style_heading(title_label, 17, COLOR_TEXT)
 	panel.add_child(title_label)
 
 	var description_label: Label = _label(description, Vector2(10, 32), Vector2(size_value.x - 20, 36), 12)
 	description_label.name = "Description"
 	description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description_label.custom_minimum_size = Vector2(100, 26)
-	description_label.add_theme_color_override("font_color", COLOR_MUTED_TEXT)
+	ThemePresets.style_body(description_label, 12, COLOR_MUTED_TEXT)
 	panel.add_child(description_label)
 	panel.set("choice_start_y", 68.0)
 	panel.set("choice_row_height", 30.0)
 	panel.set("choice_row_gap", 6.0)
 	panel.call("set_choices", dialogue_choices)
 	var target_paths: Array = panel.get("navigation_targets")
-	for target_path in target_paths:
-		var target: Button = panel.get_node_or_null(target_path) as Button
+	for i in target_paths.size():
+		var target: Button = panel.get_node_or_null(target_paths[i]) as Button
 		if target:
-			_apply_button_theme(target)
+			_apply_button_theme(target, i + 1)
 	panel.connect("choice_selected", Callable(self, "_on_dialogue_choice_selected"))
 	return panel
 
@@ -618,28 +626,25 @@ func _adapter_panel(parent: Control, node_name: String, position_value: Vector2,
 	panel.set("owner_player_id", -1)
 	panel.set("occupancy_policy", DualCursorNavigationPanel.OccupancyPolicy.ALLOW_MULTIPLE)
 	panel.set("hit_priority", 50)
-	panel.set("selection_width", 6.0)
-	panel.set("selection_padding", 2.0)
-	panel.set("player_selection_colors", PackedColorArray([COLOR_P1_ACCENT, COLOR_P2_ACCENT]))
+	ThemePresets.apply_to_navigation_panel(panel, ThemePresets.SCOREBOARD)
 
 	var backing: Panel = Panel.new()
 	backing.name = "Background"
 	backing.size = size_value
 	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	backing.add_theme_stylebox_override("panel", ThemePresets.warm_box(COLOR_SURFACE, 3, 16, 4))
+	backing.add_theme_stylebox_override("panel", ThemePresets.scoreboard_panel_box())
 	panel.add_child(backing)
 
-	var title_label: Label = _label(title, Vector2(10, 8), Vector2(size_value.x - 20, 26), 15)
+	var title_label: Label = _label(title, Vector2(14, 10), Vector2(size_value.x - 28, 24), 17)
 	title_label.name = "Title"
-	title_label.add_theme_color_override("font_color", COLOR_TEXT)
-	ThemePresets.make_bold(title_label)
+	ThemePresets.style_heading(title_label, 17, COLOR_TEXT)
 	panel.add_child(title_label)
 
 	var description_label: Label = _label(description, Vector2(10, 32), Vector2(size_value.x - 20, 36), 12)
 	description_label.name = "Description"
 	description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description_label.custom_minimum_size = Vector2(100, 26)
-	description_label.add_theme_color_override("font_color", COLOR_MUTED_TEXT)
+	ThemePresets.style_body(description_label, 12, COLOR_MUTED_TEXT)
 	panel.add_child(description_label)
 
 	var target_paths: Array[NodePath] = []
@@ -660,7 +665,7 @@ func _adapter_panel(parent: Control, node_name: String, position_value: Vector2,
 	volume.value = 50.0
 	volume.set_script(SliderAdapterScript)
 	volume.connect("value_changed_by_player", Callable(self, "_on_adapter_value_changed").bind("volume"))
-	ThemePresets.apply_warm_control(volume)
+	ThemePresets.apply_scoreboard_control(volume)
 	panel.add_child(volume)
 	target_paths.append(panel.get_path_to(volume))
 
@@ -671,7 +676,7 @@ func _adapter_panel(parent: Control, node_name: String, position_value: Vector2,
 	category.add_item("Skills")
 	category.set_script(OptionAdapterScript)
 	category.connect("option_selected_by_player", Callable(self, "_on_adapter_option_selected"))
-	ThemePresets.apply_warm_control(category)
+	ThemePresets.apply_scoreboard_control(category)
 	panel.add_child(category)
 	target_paths.append(panel.get_path_to(category))
 
@@ -683,7 +688,7 @@ func _adapter_panel(parent: Control, node_name: String, position_value: Vector2,
 	quantity.value = 1.0
 	quantity.set_script(SpinBoxAdapterScript)
 	quantity.connect("value_changed_by_player", Callable(self, "_on_adapter_value_changed").bind("quantity"))
-	ThemePresets.apply_warm_control(quantity)
+	ThemePresets.apply_scoreboard_control(quantity)
 	panel.add_child(quantity)
 	target_paths.append(panel.get_path_to(quantity))
 
@@ -697,7 +702,7 @@ func _dialogue_choice(text: String, size_value: Vector2) -> Control:
 	backing.name = "Background"
 	backing.size = size_value
 	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	backing.add_theme_stylebox_override("panel", ThemePresets.warm_box(COLOR_SURFACE, 2, 12, 3))
+	backing.add_theme_stylebox_override("panel", ThemePresets.scoreboard_box(COLOR_ROW, ThemePresets.SCOREBOARD_LINE, 4))
 	row.add_child(backing)
 	var label: Label = _label(text, Vector2(10, 0), Vector2(size_value.x - 20, size_value.y), 14)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -706,8 +711,8 @@ func _dialogue_choice(text: String, size_value: Vector2) -> Control:
 	row.add_child(label)
 	return row
 
-func _apply_button_theme(button: Button) -> void:
-	ThemePresets.apply_warm_button(button)
+func _apply_button_theme(button: Button, number: int = 0) -> void:
+	ThemePresets.apply_scoreboard_button(button, false, number)
 
 func _add_cursor(parent: Node, node_name: String, player_id: int, primary_region: Control, extra_regions: Array[Control], interact_action: String, cancel_action: String, color: Color) -> void:
 	var cursor: Sprite2D = Sprite2D.new()

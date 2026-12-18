@@ -15,13 +15,11 @@ const ThemePresets := preload("res://addons/dual_cursor_ui/scripts/dual_cursor_t
 const PANEL_OCCUPANCY_ALLOW_MULTIPLE := 0
 const PANEL_OCCUPANCY_FIRST_PLAYER_LOCKS := 1
 
-const COLOR_APP_BG: Color = ThemePresets.WARM_BACKGROUND
-const COLOR_SURFACE: Color = ThemePresets.WARM_SURFACE
-const COLOR_TEXT: Color = ThemePresets.WARM_INK
-const COLOR_MUTED: Color = ThemePresets.WARM_MUTED
-const COLOR_BORDER: Color = ThemePresets.WARM_INK
-const COLOR_P1: Color = ThemePresets.WARM_PLAYER_1
-const COLOR_P2: Color = ThemePresets.WARM_PLAYER_2
+const COLOR_APP_BG: Color = ThemePresets.SCOREBOARD_BACKGROUND
+const COLOR_TEXT: Color = ThemePresets.SCOREBOARD_TEXT
+const COLOR_MUTED: Color = ThemePresets.SCOREBOARD_MUTED
+const COLOR_P1: Color = ThemePresets.SCOREBOARD_PLAYER_1
+const COLOR_P2: Color = ThemePresets.SCOREBOARD_PLAYER_2
 
 var _manager: Node
 var _travel_region: ColorRect
@@ -50,6 +48,7 @@ func _configure_root() -> void:
 	add_theme_stylebox_override("panel", _style_box(COLOR_APP_BG, COLOR_APP_BG, 0, 0))
 
 func _build_scene() -> void:
+	theme = ThemePresets.scoreboard_theme()
 	var root: Control = Control.new()
 	root.name = "ExamplesRoot"
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -88,11 +87,12 @@ func _build_scene() -> void:
 	screen.add_theme_constant_override("separation", 8)
 	margin.add_child(screen)
 
-	var title: Label = _label("DualCursor UI Example Panels Demo", 24, COLOR_TEXT)
-	ThemePresets.make_bold(title, 2)
+	var title: Label = _label("DualCursor UI", 30, COLOR_TEXT)
+	ThemePresets.style_heading(title, 30, COLOR_TEXT, 1)
 	screen.add_child(title)
 
-	var subtitle: Label = _label("Move into a card to switch to controller navigation. Left/right changes adapted widgets; B/Circle exits.", 12, COLOR_MUTED)
+	var subtitle: Label = _label("Example panels. Move into a card to switch to controller navigation. Left/right changes adapted widgets; B/Circle exits.", 13, COLOR_MUTED)
+	subtitle.custom_minimum_size = Vector2(100, 0)
 	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	screen.add_child(subtitle)
 
@@ -117,8 +117,7 @@ func _build_scene() -> void:
 	_event_log.scroll_following = true
 	_event_log.custom_minimum_size = Vector2(0, 78)
 	_event_log.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_event_log.add_theme_stylebox_override("normal", ThemePresets.warm_box(COLOR_SURFACE, 2, 14, 4))
-	_event_log.add_theme_color_override("default_color", COLOR_TEXT)
+	_event_log.add_theme_stylebox_override("normal", ThemePresets.scoreboard_panel_box())
 	screen.add_child(_event_log)
 
 	_create_cursor(root, 0, Vector2(80, 80), "interact_p1", "cancel_p1", COLOR_P1)
@@ -246,7 +245,7 @@ func _add_dialogue_panel() -> void:
 	for target in panel.get("navigation_targets"):
 		var button: Button = panel.get_node_or_null(target) as Button
 		if button:
-			_style_button(button)
+			_style_button(button, panel.get("navigation_targets").find(target) + 1)
 	panel.connect("choice_selected", Callable(self, "_on_choice_selected"))
 
 func _add_shared_event_panel() -> void:
@@ -291,7 +290,7 @@ func _example_card(node_name: String, title: String, description: String, genera
 	backing.set_anchors_preset(Control.PRESET_FULL_RECT)
 	backing.set_offsets_preset(Control.PRESET_FULL_RECT)
 	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	backing.add_theme_stylebox_override("panel", ThemePresets.warm_box(COLOR_SURFACE, 3, 16, 4))
+	backing.add_theme_stylebox_override("panel", ThemePresets.scoreboard_panel_box())
 	panel.add_child(backing)
 
 	var margin: MarginContainer = MarginContainer.new()
@@ -311,10 +310,10 @@ func _example_card(node_name: String, title: String, description: String, genera
 	content.add_theme_constant_override("separation", 3)
 	margin.add_child(content)
 
-	var title_label: Label = _label(title, 16, COLOR_TEXT)
-	ThemePresets.make_bold(title_label)
+	var title_label: Label = _label(title, 17, COLOR_TEXT)
+	ThemePresets.style_heading(title_label, 17, COLOR_TEXT)
 	content.add_child(title_label)
-	var body: Label = _label(description, 11, COLOR_MUTED)
+	var body: Label = _label(description, 12, COLOR_MUTED)
 	body.clip_text = true
 	content.add_child(body)
 	content.add_child(_info_strip("Generates", generated_text))
@@ -345,6 +344,8 @@ func _finish_panel(panel: Control, targets: Array[Control], panel_script: Script
 		else:
 			targets_container.columns = 1
 	var paths: Array[NodePath] = []
+	var is_grid: bool = panel_script == GridNavigationPanelScript
+	var row_number: int = 0
 	for target in targets:
 		target.custom_minimum_size = Vector2(0, 30)
 		target.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -354,7 +355,11 @@ func _finish_panel(panel: Control, targets: Array[Control], panel_script: Script
 			targets_container.add_child(target)
 		else:
 			panel.add_child(target)
-		ThemePresets.apply_warm_control(target)
+		row_number += 1
+		if target is Button and not (target is CheckBox or target is OptionButton):
+			ThemePresets.apply_scoreboard_button(target as Button, is_grid, 0 if is_grid else row_number)
+		else:
+			ThemePresets.apply_scoreboard_control(target)
 		paths.append(panel.get_path_to(target))
 	panel.set("navigation_targets", paths)
 	if panel_script == GridNavigationPanelScript:
@@ -368,9 +373,7 @@ func _configure_panel(panel: Control, owner_player_id: int, occupancy_policy: in
 	panel.set("owner_player_id", owner_player_id)
 	panel.set("occupancy_policy", occupancy_policy)
 	panel.set("hit_priority", 50)
-	panel.set("selection_width", 6.0)
-	panel.set("selection_padding", 2.0)
-	panel.set("player_selection_colors", PackedColorArray([COLOR_P1, COLOR_P2]))
+	ThemePresets.apply_to_navigation_panel(panel, ThemePresets.SCOREBOARD)
 
 func _target_button(text: String) -> Button:
 	var button: Button = Button.new()
@@ -455,12 +458,11 @@ func _flash_target(target: Control, player_id: int) -> void:
 func _label(text: String, font_size: int, color: Color) -> Label:
 	var label: Label = Label.new()
 	label.text = text
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
+	ThemePresets.style_body(label, font_size, color)
 	return label
 
-func _style_button(button: BaseButton) -> void:
-	ThemePresets.apply_warm_button(button)
+func _style_button(button: BaseButton, number: int = 0) -> void:
+	ThemePresets.apply_scoreboard_button(button, false, number)
 
 func _style_box(fill: Color, border: Color, border_width: int, radius: int) -> StyleBoxFlat:
 	var style: StyleBoxFlat = StyleBoxFlat.new()

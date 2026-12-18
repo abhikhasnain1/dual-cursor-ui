@@ -2,11 +2,15 @@
 
 ## 0.8.0
 
-- New warm look for everything the plugin generates: the two-player scene, both demos, and the dock's example panels. Panels are cream with dark brown outlines, player 1 is blue, player 2 is orange, and shared areas are yellow.
-- New Warm theme preset, now the default. Default Light is now called Light.
+- New Scoreboard look for everything the plugin generates: the two-player scene, both demos, and the dock's example panels. Near-black background, square edges, bold capitals and numbered rows, with player 1 in blue and player 2 in yellow.
+- New Scoreboard theme preset, now the default. Default Light is now called Light.
+- Includes the Barlow Semi Condensed font (SIL Open Font License) in `fonts/`.
+- The two-player demo now scales up on large screens and TVs, and fits Godot's default 1152x648 window by placing the shop and settings side by side.
+- Navigation panels have new selection settings: corner radius, text color, border color, and whether to draw the outer frame.
 - Redrawn fallback cursor: an outlined arrow in the player's color. Its tip now sits exactly on the cursor position; the old one was drawn 16 px off.
 - Sliders, spin boxes and option buttons in the demos match the new style.
 - Panel labels in generated scenes are named Title and Description.
+- Fixed the demo's shop grid losing its selection colors when it switched to the grid script.
 - Fixed Godot 4.8 warnings about wrapping labels in generated scenes.
 - New logo, icon and screenshots.
 - Tested on Godot 4.6, 4.7 and 4.8.

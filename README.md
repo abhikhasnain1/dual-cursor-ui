@@ -14,7 +14,7 @@ DualCursor UI is an addon for Godot 4.6 and later, tested on 4.6, 4.7 and 4.8. E
 - **Player-aware widgets.** Adapters for CheckBox, sliders, OptionButton, TabContainer, and SpinBox report which player used them.
 - **Dialogue and narrative helpers.** Build choice lists from data and route choices, skill checks, clocks, and shared events to your game.
 - **Editor dock.** Build a playable two-player scene in one click, turn your own panels into navigation panels, and check a scene for setup mistakes.
-- **Debugging and themes.** A region overlay, an in-game event log, and five visual presets: the warm default, plus Light, High Contrast, Soft Color and Dark.
+- **Debugging and themes.** A region overlay, an in-game event log, and five visual presets: the dark Scoreboard default, plus Light, High Contrast, Soft Color and Dark.
 
 ## Install
 
@@ -70,3 +70,5 @@ The [addon's own README](addons/dual_cursor_ui/README.md) ships inside the downl
 ## License
 
 [MIT](LICENSE), © 2026 Space Is For Screaming.
+
+The addon includes the [Barlow Semi Condensed](https://github.com/jpt/barlow) font by The Barlow Project Authors, under the [SIL Open Font License](addons/dual_cursor_ui/fonts/OFL.txt).

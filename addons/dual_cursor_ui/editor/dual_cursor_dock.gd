@@ -1069,7 +1069,7 @@ func _create_ttrpg_clock_example() -> void:
 	clock_label.custom_minimum_size = Vector2(0, 28)
 	clock_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	clock_label.add_theme_font_size_override("font_size", 14)
-	clock_label.add_theme_color_override("font_color", DualCursorThemePresets.WARM_INK)
+	clock_label.add_theme_color_override("font_color", DualCursorThemePresets.text_color(_selected_theme_preset()))
 	var clock_targets_container: GridContainer = panel.find_child("TargetsContainer", true, false) as GridContainer
 	if clock_targets_container:
 		clock_targets_container.add_child(clock_label)
@@ -1175,8 +1175,7 @@ func _new_example_panel(root: Node, base_name: String, position_value: Vector2, 
 	title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_label.custom_minimum_size = Vector2(120, 0)
 	title_label.add_theme_font_size_override("font_size", 17)
-	title_label.add_theme_color_override("font_color", DualCursorThemePresets.WARM_INK)
-	DualCursorThemePresets.make_bold(title_label)
+	DualCursorThemePresets.style_heading(title_label, 17, DualCursorThemePresets.text_color(_selected_theme_preset()))
 	content.add_child(title_label)
 	title_label.owner = root
 
@@ -1186,7 +1185,7 @@ func _new_example_panel(root: Node, base_name: String, position_value: Vector2, 
 	description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description_label.custom_minimum_size = Vector2(120, 0)
 	description_label.add_theme_font_size_override("font_size", 13)
-	description_label.add_theme_color_override("font_color", DualCursorThemePresets.WARM_MUTED)
+	DualCursorThemePresets.style_body(description_label, 13, DualCursorThemePresets.muted_color(_selected_theme_preset()))
 	content.add_child(description_label)
 	description_label.owner = root
 
@@ -1217,7 +1216,7 @@ func _new_example_panel(root: Node, base_name: String, position_value: Vector2, 
 	note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note_label.custom_minimum_size = Vector2(120, 0)
 	note_label.add_theme_font_size_override("font_size", 12)
-	note_label.add_theme_color_override("font_color", DualCursorThemePresets.WARM_MUTED)
+	DualCursorThemePresets.style_body(note_label, 12, DualCursorThemePresets.muted_color(_selected_theme_preset()))
 	content.add_child(note_label)
 	note_label.owner = root
 	return panel
@@ -1226,7 +1225,7 @@ func _add_example_info_block(parent: Control, root: Node, heading_text: String, 
 	var block: PanelContainer = PanelContainer.new()
 	block.name = heading_text.replace(" ", "") + "Info"
 	block.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	block.add_theme_stylebox_override("panel", DualCursorThemePresets.warm_box(DualCursorThemePresets.WARM_BACKGROUND, 2, 10))
+	block.add_theme_stylebox_override("panel", DualCursorThemePresets.info_box(_selected_theme_preset()))
 	parent.add_child(block)
 	block.owner = root
 
@@ -1246,8 +1245,7 @@ func _add_example_info_block(parent: Control, root: Node, heading_text: String, 
 	var heading: Label = Label.new()
 	heading.text = heading_text
 	heading.add_theme_font_size_override("font_size", 12)
-	heading.add_theme_color_override("font_color", DualCursorThemePresets.WARM_INK)
-	DualCursorThemePresets.make_bold(heading)
+	DualCursorThemePresets.style_heading(heading, 12, DualCursorThemePresets.text_color(_selected_theme_preset()), 1)
 	box.add_child(heading)
 	heading.owner = root
 
@@ -1256,7 +1254,7 @@ func _add_example_info_block(parent: Control, root: Node, heading_text: String, 
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.custom_minimum_size = Vector2(100, 0)
 	body.add_theme_font_size_override("font_size", 12)
-	body.add_theme_color_override("font_color", DualCursorThemePresets.WARM_MUTED)
+	DualCursorThemePresets.style_body(body, 12, DualCursorThemePresets.muted_color(_selected_theme_preset()))
 	box.add_child(body)
 	body.owner = root
 
@@ -1623,7 +1621,7 @@ func _selected_controller_profile() -> String:
 
 func _selected_theme_preset() -> String:
 	if _theme_preset == null or _theme_preset.selected < 0:
-		return DualCursorThemePresets.WARM
+		return DualCursorThemePresets.SCOREBOARD
 	var metadata = _theme_preset.get_item_metadata(_theme_preset.selected)
 	return str(metadata)
 

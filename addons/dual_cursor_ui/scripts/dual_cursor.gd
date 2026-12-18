@@ -15,7 +15,7 @@ extends Sprite2D
 @export var fallback_cursor_color: Color = Color(0.2, 0.72, 1.0, 1.0)
 @export var center_on_primary_region_at_ready: bool = true
 
-const FALLBACK_OUTLINE_COLOR := Color(0.227, 0.165, 0.133, 1.0)
+const FALLBACK_OUTLINE_COLOR := Color(0.047, 0.051, 0.063, 1.0)
 const FALLBACK_ARROW_POINTS: Array[Vector2] = [
 	Vector2(0, 0), Vector2(0, 76), Vector2(19, 59), Vector2(32, 88),
 	Vector2(47, 81), Vector2(34, 53), Vector2(60, 53),

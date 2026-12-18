@@ -171,7 +171,7 @@ Click **Add/Toggle Debug Overlay** in the dock when a cursor cannot reach a pane
 
 Use **Controller Profile** to create or repair two-controller select/cancel actions for generic gamepad, Xbox/XInput, or PlayStation-style controllers. Select remains A/Cross and cancel remains B/Circle.
 
-Use **Theme Preset** to apply Warm (the default), Light, High Contrast, Soft Color, or Dark styling to a selected panel or generated runtime. High Contrast is the recommended accessibility preset when focus visibility is more important than visual subtlety.
+Use **Theme Preset** to apply Scoreboard (the default), Light, High Contrast, Soft Color, or Dark styling to a selected panel or generated runtime. High Contrast is the recommended accessibility preset when focus visibility is more important than visual subtlety.
 
 ## DualCursorRuntime
 
